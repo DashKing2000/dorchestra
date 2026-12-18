@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download D’Orchestra</title>
+<meta name="description" content="D’Orchestra is a free music player for the songs on your phone and PC. No ads, no account, works offline. Download it for Android or use it on your PC.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dashking2000.github.io/dorchestra/download/">
+<meta property="og:title" content="D’Orchestra: a music player for the songs you own">
+<meta property="og:description" content="Free, no ads, no account. Download it for Android or use it on your PC.">
+<meta property="og:image" content="https://dashking2000.github.io/dorchestra/download/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/interdisplay-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function(){var u=navigator.userAgent,h=document.documentElement;
+var a=/Android/i.test(u), i=/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+h.className+=a?' is-android':i?' is-ios':' is-desktop';})();
+</script>
+<style>
+/* VOICE  plain and warm: a student's first app, explained to friends
+   IDEA   the page behaves like the app's own Now playing screen: black stage, cover-coloured light, lyrics that move
+   PICTURE the real phone screen with lyrics lighting up line by line, in front of the PC version
+   COLOUR true black (the app's Black theme), D’Orchestra violet #6200ee for actions, cover pink only as light
+   TYPE   Inter, the app's own lettering; Inter Display for headings
+   LAYOUT hero, a sideways tour of real screens, the two ways to get it, extras, questions */
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fonts/inter-700.woff2) format("woff2")}
+@font-face{font-family:"Inter Display";font-weight:700;font-display:swap;src:url(fonts/interdisplay-700.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--ink2:#bdb6cc;--ink3:#8e879e;--line:rgba(255,255,255,.12);--panel:#0e0b15;--v:#6200ee;--vh:#7421ff;--vt:#b794ff;--pink:#ff4081;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Display",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0}a{color:var(--vt)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(56px,8vw,112px) 0}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+:focus-visible{outline:2px solid var(--vt);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.72);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 19px/1 "Inter Display",Inter,sans-serif;letter-spacing:-.01em}
+.brand img{width:34px;height:34px;border-radius:50%}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{color:var(--ink2);text-decoration:none;font-size:15px;padding:10px 12px;border-radius:10px}
+.top nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.top .get{background:var(--v);color:#fff;font-weight:600;font-size:15px;text-decoration:none;padding:10px 16px;border-radius:999px;white-space:nowrap}
+.top .get:hover{background:var(--vh)}
+@media(max-width:760px){.top nav{display:none}.top .get{margin-left:auto}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon-128.webp" alt="" width="34" height="34">D’Orchestra</a>
+    <nav aria-label="Sections">
+      <a href="#tour">Look inside</a><a href="#android">Android</a><a href="#pc">PC</a><a href="#faq">Questions</a>
+    </nav>
+    <a class="get" href="#get">Get the app</a>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;overflow-x:clip;padding:clamp(40px,6vw,84px) 0 clamp(48px,6vw,88px)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(48px,7.4vw,92px);letter-spacing:-.035em;line-height:.98}
+.lede{font-size:clamp(20px,2.2vw,25px);line-height:1.35;color:var(--ink);margin-top:20px;max-width:24ch;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin-top:14px;font-size:17px;max-width:42ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:10px 22px 10px 18px;border-radius:16px;text-decoration:none;color:var(--ink);border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.03);transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
+.btn b{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.btn small{display:block;font-size:13px;color:var(--ink2);line-height:1.3}
+.btn.main,.is-desktop .cta .pc{background:var(--v);border-color:var(--v);color:#fff}
+.btn.main small,.is-desktop .cta .pc small{color:rgba(255,255,255,.78)}
+.btn.main:hover,.is-desktop .cta .pc:hover{background:var(--vh);border-color:var(--vh)}
+.cta .pc{order:2}.is-desktop .cta .pc{order:0}
+.is-desktop .cta .and{order:3;background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.26);color:var(--ink)}
+.is-desktop .cta .and small{color:var(--ink2)}
+.is-desktop .cta .and:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
+.new{margin-top:22px;font-size:14px;color:var(--ink2);display:flex;gap:10px;align-items:baseline}
+.new span{flex:none;font-weight:600;color:#fff;background:rgba(255,64,129,.16);border:1px solid rgba(255,64,129,.45);border-radius:999px;padding:1px 10px;font-size:13px}
+.ios-note{display:none;margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);color:var(--ink2);font-size:15px}
+.is-ios .ios-note{display:block}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.lede{max-width:none}}
+@media(max-width:560px){.btn{width:100%}}
+</style>
+<style>
+.stage{position:relative;aspect-ratio:11/8.4;isolation:isolate}
+.stage .glow{position:absolute;inset:-6% -14% -10% -10%;z-index:-1;background:url(img/glow.webp) center/cover;border-radius:50%;filter:blur(80px) saturate(1.3);opacity:.72;pointer-events:none}
+.laptop{position:absolute;right:0;top:6%;width:86%}
+.lid{background:#18161d;border-radius:14px 14px 4px 4px;padding:2.4% 2.4% 3%;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 30px 80px rgba(0,0,0,.6)}
+.lid img{display:block;width:100%;height:auto;border-radius:4px}
+.base{height:14px;margin:0 -6%;background:linear-gradient(#3a3741,#1c1a21);border-radius:0 0 14px 14px;position:relative}
+.base::after{content:"";position:absolute;left:50%;top:0;width:16%;height:5px;transform:translateX(-50%);background:#121016;border-radius:0 0 8px 8px}
+.phone{position:absolute;left:0;bottom:0;width:39%;padding:2.6%;background:#0c0b0f;border-radius:13%/6.2%;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 0 0 3px #26232c,0 40px 70px rgba(0,0,0,.65)}
+.scr{position:relative;border-radius:11%/5.2%;overflow:hidden;container-type:inline-size;background:#46098a}
+.sbar{display:flex;align-items:center;justify-content:space-between;height:8cqw;padding:0 7cqw;color:#fff;font:600 3.6cqw/1 Inter,sans-serif;background:#45098a;position:relative}
+.sbar i{position:absolute;left:50%;top:50%;width:3.4cqw;height:3.4cqw;border-radius:50%;background:#050507;transform:translate(-50%,-50%)}
+.sbar svg{width:12cqw;height:3.4cqw;fill:#fff}
+.shot{position:relative}.shot img{display:block;width:100%;height:auto}
+.lyv{position:absolute;left:5.385%;top:0;width:89.23%;height:45.3%;padding:0 6.154cqw;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 13%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 13%,#000 82%,transparent 100%)}
+.lyv ol{list-style:none;margin:0;padding:0;transition:transform .55s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.lyv li{font:700 5.641cqw/1.3 Inter,sans-serif;letter-spacing:-.005em;color:rgba(255,255,255,.42);padding:1.795cqw 0;transform-origin:left center;transition:color .3s ease,transform .3s ease}
+.lyv li.past{color:rgba(255,255,255,.3)}
+.lyv li.on{color:#fff;transform:scale(1.035)}
+@media(max-width:900px){.stage{aspect-ratio:auto;display:flex;justify-content:center}.laptop{display:none}.phone{position:relative;width:min(68vw,300px)}}
+</style>
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap">
+    <div>
+      <h1 id="h1">D’Orchestra</h1>
+      <p class="lede">A music player for the songs on your phone and PC.</p>
+      <p class="sub">Free, with no ads and no account. Your music stays on your device and plays without internet.</p>
+      <div class="cta">
+        <a class="btn and main" href="DOrchestra-1.20.0.apk" download data-apk>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          <span><b>Download for Android</b><small>Version 1.20.0, 1.2 MB</small></span>
+        </a>
+        <a class="btn pc" href="../" data-app>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
+          <span><b>Use it on your PC</b><small>Opens in Chrome, Edge or Brave</small></span>
+        </a>
+      </div>
+      <p class="ios-note">There’s no iPhone version yet. You can use D’Orchestra on an Android phone or a PC.</p>
+      <p class="new"><span>New in 1.20.0</span>Lyrics on Now playing, shown over the blurred cover and lit up line by line.</p>
+    </div>
+    <div class="stage">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="laptop" aria-hidden="true"><div class="lid"><img src="img/hero-pc.webp" alt="" width="1440" height="900"></div><div class="base"></div></div>
+      <div class="phone">
+        <div class="scr">
+          <div class="sbar" aria-hidden="true"><span>12:30</span><i></i><svg viewBox="0 0 48 14"><path d="M2 12 12 2v10z"/><path d="M15 12 25 2v10z" opacity=".9"/><rect x="29" y="2.5" width="16" height="9" rx="2.2" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="31.2" y="4.6" width="11.6" height="4.8" rx="1"/></svg></div>
+          <div class="shot">
+            <img id="np" src="img/hero-phone.webp" width="780" height="1688" alt="D’Orchestra on a phone: the song Lagos Nights, with its lyrics shown over the blurred cover">
+            <div class="lyv" aria-hidden="true"><ol id="lyr"></ol></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tour-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.tour-head p{color:var(--ink2);margin-top:12px;max-width:52ch}
+.arrows{display:flex;gap:10px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.arrows button:hover{background:rgba(255,255,255,.08)}
+.arrows button:disabled{opacity:.35;cursor:default;background:transparent}
+.rail{display:flex;gap:clamp(16px,2vw,28px);overflow-x:auto;scroll-snap-type:x mandatory;padding:34px max(5vw,18px) 10px;margin-top:6px;scrollbar-width:none;scroll-padding-inline:max(5vw,18px)}
+.rail::-webkit-scrollbar{display:none}
+@media(min-width:1200px){.rail{padding-inline:calc((100% - 1200px)/2 + 5vw);scroll-padding-inline:calc((100% - 1200px)/2 + 5vw)}}
+.rail figure{margin:0;flex:none;width:clamp(210px,21vw,250px);scroll-snap-align:start}
+.rail img{display:block;width:100%;height:auto;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:#111}
+.rail figcaption{margin-top:14px;font-size:15px;color:var(--ink2);line-height:1.5}
+.rail figcaption b{display:block;color:var(--ink);font-size:17px;font-weight:600;margin-bottom:2px}
+.sample{margin-top:18px;font-size:13px;color:var(--ink3)}
+</style>
+<section class="band" id="tour" aria-labelledby="tourh" style="padding-top:clamp(24px,4vw,56px);padding-bottom:clamp(40px,5vw,72px)">
+  <div class="wrap tour-head">
+    <div>
+      <h2 id="tourh">A look inside</h2>
+      <p>Everything you need to play, sort and fix the music you already have.</p>
+    </div>
+    <div class="arrows">
+      <button type="button" id="prev" aria-label="Previous screens"><svg class="i" viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+      <button type="button" id="next" aria-label="Next screens"><svg class="i" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+    </div>
+  </div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Screens from the app"></div>
+  <p class="wrap sample">The screens show a sample library made up for this page.</p>
+</section>
+
+<style>
+#get{background:var(--panel);border-block:1px solid var(--line)}
+#get>.wrap>h2{max-width:20ch}
+.ways{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:36px}
+.way{border-radius:24px;padding:clamp(22px,3vw,36px);background:#000;border:1px solid var(--line);display:flex;flex-direction:column}
+.is-desktop .way#android{order:2}
+.way .kind{display:flex;align-items:center;gap:12px;color:var(--vt)}
+.way .kind svg{width:30px;height:30px;fill:currentColor;flex:none}
+.way h3{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.02em;color:var(--ink)}
+.way>p{color:var(--ink2);margin-top:12px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:24px 0 0;border-radius:14px;overflow:hidden}
+.facts div{background:rgba(255,255,255,.06);padding:12px 14px}
+.facts dt{font-size:13px;color:var(--ink3)}.facts dd{margin:0;font-weight:600;white-space:nowrap}
+.way .btn{margin-top:22px;align-self:flex-start}
+.steps{list-style:none;counter-reset:s;margin:28px 0 0;padding:0;display:grid;gap:18px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;color:var(--ink2)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(98,0,238,.28);color:#fff;font-weight:600;font-size:15px}
+.steps b{color:var(--ink);font-weight:600}
+.note{margin-top:22px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--ink2);font-size:15px}
+.note b{color:var(--ink)}
+.qr{display:none;margin-top:22px;gap:18px;align-items:center;padding:16px;border-radius:14px;border:1px dashed rgba(255,255,255,.22)}
+.is-desktop .qr{display:flex}
+#qr{flex:none;width:120px;height:120px;background:#fff;border-radius:10px;padding:8px}
+#qr svg{display:block;width:100%;height:100%}
+.qr p{color:var(--ink2);font-size:15px}.qr b{color:var(--ink);display:block}
+details.sum{margin-top:18px;font-size:14px;color:var(--ink3)}
+details.sum summary{cursor:pointer;color:var(--ink2);min-height:32px;display:flex;align-items:center}
+details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}
+.pcshot{margin-top:26px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.pcshot img{display:block;width:100%;height:auto}
+@media(max-width:900px){.ways{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.facts div:last-child{grid-column:1/-1}}
+</style>
+<section class="band" id="get" aria-labelledby="geth">
+  <div class="wrap">
+    <h2 id="geth">Two ways to get it</h2>
+    <div class="ways">
+      <article class="way" id="android" aria-labelledby="andh">
+        <div class="kind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg><h3 id="andh">On your Android phone</h3></div>
+        <p>Download the app file and install it. It isn’t on the Play Store, so your phone will ask you to allow it once.</p>
+        <dl class="facts">
+          <div><dt>Version</dt><dd>1.20.0</dd></div>
+          <div><dt>Size</dt><dd>1.2 MB</dd></div>
+          <div><dt>Needs</dt><dd>Android 7.0+</dd></div>
+        </dl>
+        <a class="btn main" href="DOrchestra-1.20.0.apk" download data-apk>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          <span><b>Download for Android</b><small>DOrchestra-1.20.0.apk</small></span>
+        </a>
+        <div class="qr" id="qrbox"><div id="qr" role="img" aria-label="QR code for this page"></div><p><b>On a computer right now?</b>Point your phone’s camera at this code to open this page on your phone, then download it there.</p></div>
+        <ol class="steps">
+          <li><span><b>Download the file.</b> If your browser asks whether to keep it, choose Download anyway.</span></li>
+          <li><span><b>Open it.</b> Tap the download message, or find it in your Downloads folder. If your phone asks, allow your browser or Files app to install apps, then go back.</span></li>
+          <li><span><b>Tap Install.</b> If Play Protect warns you, choose Install anyway (it can be under More details). The warning shows for apps that don’t come from the Play Store.</span></li>
+          <li><span><b>Open D’Orchestra</b> and let it see your music. Your songs appear in a few seconds.</span></li>
+        </ol>
+        <p class="note"><b>Updating?</b> Download the new version and install it over the old one. Your songs, playlists, favourites and settings stay as they are.</p>
+        <details class="sum"><summary>Check the file (released 1 December 2026)</summary><code>SHA-256: 24e87d759228b1fff49441d9fbc03ea71484116ab77d741f223f11ed1795a393</code></details>
+      </article>
+
+      <article class="way" id="pc" aria-labelledby="pch">
+        <div class="kind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg><h3 id="pch">On your PC</h3></div>
+        <p>Nothing to download. D’Orchestra opens in your browser and can be installed like a normal app, with its own window and a place in your Start menu.</p>
+        <a class="btn main" href="../" data-app>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+          <span><b>Open D’Orchestra</b><small>Best in Chrome, Edge or Brave</small></span>
+        </a>
+        <ol class="steps">
+          <li><span><b>Open it</b> in Chrome, Edge or Brave.</span></li>
+          <li><span><b>Install it.</b> Click the install icon at the right end of the address bar, or open the browser menu and look for Install D’Orchestra.</span></li>
+          <li><span><b>Choose your music folder.</b> Your songs stay on your computer. After the first visit it works without internet.</span></li>
+        </ol>
+        <p class="note"><b>On Windows,</b> once it’s installed you can right-click a song in File Explorer and choose Open with D’Orchestra.</p>
+        <div class="pcshot"><img src="img/pc-queue.webp" alt="D’Orchestra on a PC, showing a queue of songs" width="1440" height="900" loading="lazy"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,3vw,44px) clamp(20px,3vw,40px);margin-top:40px}
+.more div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
+.more svg{width:26px;height:26px;fill:var(--vt);margin-top:2px}
+.more b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
+.more p{color:var(--ink2);font-size:15px}
+@media(max-width:900px){.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.more{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" aria-labelledby="moreh">
+  <div class="wrap">
+    <h2 id="moreh">And a lot more</h2>
+    <div class="more" id="more"></div>
+  </div>
+</section>
+
+<style>
+#faq{border-top:1px solid var(--line)}
+#faq .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,64px)}
+.qa details{border-bottom:1px solid var(--line)}
+.qa details:first-child{border-top:1px solid var(--line)}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-size:18px;font-weight:600;min-height:44px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.qa details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.qa details p{color:var(--ink2);padding:0 0 20px;max-width:62ch}
+@media(max-width:900px){#faq .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="faq" aria-labelledby="faqh">
+  <div class="wrap">
+    <h2 id="faqh">Questions</h2>
+    <div class="qa">
+      <details open><summary>Is it really free?</summary><p>Yes. There are no ads, no subscriptions and no account to make.</p></details>
+      <details><summary>Does it need the internet?</summary><p>No. Your music plays offline. D’Orchestra only goes online when you ask it to find lyrics or song details. Then it sends the song’s title, artist, album and length. When it listens to a song to recognise it, it sends a short fingerprint of the sound, never the music itself.</p></details>
+      <details><summary>Why does my phone warn me when I install it?</summary><p>Android warns about every app that doesn’t come from the Play Store. D’Orchestra is installed straight from this page, so you allow it once. Every version is signed with the same key, which is why updates install over the old one and keep your library.</p></details>
+      <details><summary>Which music files does it play?</summary><p>MP3, M4A and AAC, FLAC, OGG, Opus and WAV.</p></details>
+      <details><summary>How do I update it?</summary><p>On Android, download the newest version from this page and install it over the old one. On a PC it updates by itself the next time you open it while online.</p></details>
+      <details><summary>Is there an iPhone version?</summary><p>Not yet. For now you can use it on Android phones and on PCs.</p></details>
+      <details><summary>Are my songs uploaded anywhere?</summary><p>No. On your phone they stay in your phone’s storage. On a PC, D’Orchestra reads them from the folder you choose, and your library stays in that browser on that computer.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--ink3);font-size:14px}
+.foot .wrap{display:flex;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
+.foot .brand{font-size:16px}.foot .brand img{width:28px;height:28px}
+.foot p{max-width:60ch}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <div><a class="brand" href="#"><img src="img/icon-128.webp" alt="" width="28" height="28">D’Orchestra 1.20.0</a><p style="margin-top:10px">Made by Dking in Nigeria.</p></div>
+    <p>Lyrics come from LRCLIB and lyrics.ovh. Song details come from MusicBrainz, the Cover Art Archive and Apple’s iTunes Search. Songs are recognised with AcoustID and Chromaprint.</p>
+  </div>
+</footer>
+
+<script src="qrcode.js" defer></script>
+<script>
+{
+  const lines=["City lights are humming on the water","Danfo horns are singing us along","Every street in Lagos knows our story","Every corner plays a different song","Hold me close beneath the bridge of stars","We go dance until the morning call","Lagos nights, Lagos nights","Nothing sleeps and neither do we","Lagos nights, Lagos nights","This is where my heart was meant to be","Rooftop breeze and suya on the corner","Afrobeat is leaking through the wall","You and me, we no dey look for tomorrow","Tonight we got it all"];
+  const shots=[
+    ["now-playing","Now playing","Big cover art, favourites, star ratings and what’s up next."],
+    ["lyrics","Lyrics","Lines light up in time with the song. Found online, saved for offline."],
+    ["albums","Albums","Browse by album, artist, genre, folder or playlist."],
+    ["select","Select many","Pick several albums, artists or folders and play them together."],
+    ["queue","Queues","Keep more than one queue and search inside each one."],
+    ["equalizer","Equalizer","Ten bands, with separate settings for speakers and headphones."],
+    ["tags","Fix song details","It can listen to a song to recognise it, then fill in the details."],
+    ["album-editor","Album editor","Edit a whole album at once, or fill it in from online."],
+    ["widgets","Widgets","Home screen widgets that keep up with what’s playing."],
+    ["themes","Themes","Five themes, including Warm sepia and Midnight blue."],
+    ["playlists","Playlists","Smart lists like Most played and Recently added, plus your own."],
+    ["year","Year in music","Your top songs and artists of the year, ready to share."]];
+  const extras=[
+    ["M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z","Headphone buttons","Play, pause and skip with the buttons on your headphones or Bluetooth speaker."],
+    ["M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z","Crossfade","Let one song fade into the next, with no silence in between."],
+    ["M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z","Audio editor","Cut a song, add effects and save it as MP3 or WAV, or make a ringtone."],
+    ["M14 12c0-1.1-.9-2-2-2s-2 .9-2 2 .9 2 2 2 2-.9 2-2zm-2-9c-4.97 0-9 4.03-9 9H0l4 4 4-4H5c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.51 0-2.91-.49-4.06-1.3l-1.42 1.44C8.04 20.3 9.94 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9z","Backup and restore","Save your playlists, play counts and settings to a file, and bring them back on a new phone."],
+    ["M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z","Your colours","Pick a theme and an accent colour, and arrange the tabs your way."],
+    ["M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z","Folders as they are","Play a folder and every folder inside it, in the order you keep them."]];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  const rail=document.getElementById('rail');
+  rail.innerHTML=shots.map(([f,t,d])=>`<figure><img src="img/${f}.webp" width="585" height="1266" loading="lazy" alt="${esc(t)} screen"><figcaption><b>${esc(t)}</b>${esc(d)}</figcaption></figure>`).join('');
+  document.getElementById('more').innerHTML=extras.map(([p,t,d])=>`<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg><span><b>${esc(t)}</b><p>${esc(d)}</p></span></div>`).join('');
+
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  const step=dir=>{ const f=rail.querySelector('figure'); const w=f?f.getBoundingClientRect().width+24:260; rail.scrollBy({left:dir*w*Math.max(1,Math.floor(rail.clientWidth/w)-1),behavior:'smooth'}); };
+  const edges=()=>{ prev.disabled=rail.scrollLeft<8; next.disabled=rail.scrollLeft+rail.clientWidth>rail.scrollWidth-8; };
+  prev.addEventListener('click',()=>step(-1)); next.addEventListener('click',()=>step(1));
+  rail.addEventListener('scroll',edges,{passive:true}); window.addEventListener('resize',edges); edges();
+  rail.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){e.preventDefault();step(1)} if(e.key==='ArrowLeft'){e.preventDefault();step(-1)} });
+
+  // the hero phone: lyrics light up line by line, as in the app
+  const ol=document.getElementById('lyr'), view=ol.parentNode;
+  ol.innerHTML=lines.map(l=>`<li>${esc(l)}</li>`).join('');
+  const lis=[...ol.children];
+  let cur=6;
+  const show=(i,jump)=>{
+    lis.forEach((li,k)=>{ li.className=k<i?'past':k===i?'on':''; });
+    const y=view.clientHeight*0.302-lis[i].offsetTop;
+    if(jump){ ol.style.transition='none'; ol.style.transform=`translateY(${y}px)`; ol.offsetHeight; ol.style.transition=''; }
+    else ol.style.transform=`translateY(${y}px)`;
+  };
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer=null;
+  const tick=()=>{ cur=(cur+1)%lis.length; show(cur,cur===0); };
+  const start=()=>{ if(!reduce&&!timer) timer=setInterval(tick,2800); };
+  const stop=()=>{ clearInterval(timer); timer=null; };
+  show(cur,true);
+  new ResizeObserver(()=>show(cur,true)).observe(view);
+  if('IntersectionObserver' in window){ new IntersectionObserver(es=>{ es[0].isIntersecting?start():stop(); }).observe(view); } else start();
+  document.addEventListener('visibilitychange',()=>{ document.hidden?stop():start(); });
+
+  // a QR code of this page, so people on a computer can open it on their phone
+  window.addEventListener('load',()=>{
+    const box=document.getElementById('qr');
+    if(document.documentElement.dataset.preview){ document.getElementById('qrbox').style.display='none'; return; }
+    if(typeof qrcode!=='function'||!document.documentElement.classList.contains('is-desktop')) return;
+    try{ const q=qrcode(0,'M'); q.addData(location.href.split('#')[0]+'#android'); q.make(); box.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true}); }
+    catch(e){ document.getElementById('qrbox').style.display='none'; }
+  });
+}
+</script>
+</body>
+</html>
