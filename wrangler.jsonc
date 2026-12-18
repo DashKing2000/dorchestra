@@ -1,0 +1,6 @@
+// Cloudflare: serve this repository's files as the "dorchestraplayer" Worker (same address as before).
+{
+  "name": "dorchestraplayer",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
