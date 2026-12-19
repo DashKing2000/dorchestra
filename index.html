@@ -1748,6 +1748,17 @@ body.np-land-phone .np-wrap{ padding-top:12px; padding-bottom:calc(var(--navh) +
 body.nav-rail{ --railw:calc(184px + env(safe-area-inset-left,0px)); --navh:calc(var(--pbh,0px) + env(safe-area-inset-bottom,0px)); }
 body.nav-rail.np-land-phone{ --railw:calc(146px + env(safe-area-inset-left,0px)); }
 body.nav-rail.no-tab-labels{ --railw:calc(56px + env(safe-area-inset-left,0px)); }
+/* 1.21: the side tabs shrink to icons and grow back: tap the handle at the top or the bottom of the tab bar */
+body.nav-rail .bottomnav, body.nav-rail .main, body.nav-rail .player-bar{ transition:width .2s ease, left .2s ease; }
+.rail-tog{ display:none; }
+body.nav-rail .rail-tog{ display:flex; flex:none; align-items:center; justify-content:center; gap:10px; width:100%; height:44px; border:0; background:none; color:var(--fg2); cursor:pointer; padding:0; font:inherit; font-size:13px; opacity:.85; }
+body.nav-rail .rail-tog:hover{ color:var(--fg); opacity:1; }
+body.nav-rail .rail-tog svg{ transition:transform .2s ease; }
+body.nav-rail.no-tab-labels .rail-tog svg{ transform:scaleX(-1); }
+body.nav-rail.no-tab-labels .rail-tog span{ display:none; }
+body.nav-rail:not(.no-tab-labels) .rail-tog{ justify-content:flex-start; padding:0 14px; }
+body.nav-rail.no-tab-labels .rail-tog.top, body.nav-rail.np-land-phone .rail-tog.top{ margin-bottom:auto; }   /* icons only / sideways phone: tabs in the middle; Windows with names: list right under the handle */
+body.nav-rail .rail-tog.bot{ margin-top:auto; }
 body.nav-rail .bottomnav{ top:0; bottom:0; left:0; right:auto; width:var(--railw); height:auto; flex-direction:column; justify-content:center; gap:0; padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); box-sizing:border-box; border:none; border-right:1px solid rgba(255,255,255,0.06); }
 body.nav-rail .bottomnav .nav-item{ flex:1 1 0; width:100%; height:auto; min-height:0; max-height:76px; }
 /* names beside the icons: one row per tab, the whole row lights up when it's the open tab */
@@ -3773,7 +3784,7 @@ async function runScanFromFiles(fileList,opts){
 }
 async function startScan(opts){
   opts=opts||{};
-  if(NATIVE){ return startNativeScan(opts); }
+  if(NATIVE || DESKTOP){ return startNativeScan(opts); }
   if(folderAccessMode()!=='ok' || state.settings.scanner==='picker'){ closeModal(); pickFolderForScan(opts); return; }
   let folders=await loadScanFolders();
   if(!folders.length){
@@ -3821,7 +3832,7 @@ async function openScanDialog(adv){
   $('#modal [data-a="close"]').addEventListener('click',closeModal);
 }
 async function openScanFoldersDialog(){
-  if(NATIVE) return openNativeFoldersDialog();
+  if(NATIVE || DESKTOP) return openNativeFoldersDialog();
   const folders=await loadScanFolders(), mode=folderAccessMode(), manual=manualRoots(), can=mode==='ok';
   const rows=await Promise.all(folders.map(async f=>{ let p='prompt'; try{ p=await f.handle.queryPermission({mode:'read'}); }catch(e){} return {f,p}; }));
   const handleRows=rows.map(r=>'<div class="ex-row" data-id="'+r.f.id+'"><div><b>'+escapeHtml(r.f.name)+'</b><small>'+(r.p==='granted'? 'Automatic \u2014 checked every time you open D’Orchestra' : 'Needs permission \u2014 tap SCAN NOW')+'</small></div><button class="tb-btn" data-a="rm" aria-label="Remove folder">'+mi('close',22)+'</button></div>').join('');
@@ -3842,10 +3853,19 @@ async function openScanFoldersDialog(){
 /* ---------------- Android app bridge (window.DmusicNative, only inside the APK) ---------------- */
 const NATIVE=!!window.DmusicNative;
 function nativeUrl(root,doc){ return location.origin+'/saf/'+root+'/'+encodeURIComponent(doc); }
-function nativeFolders(){ try{ return JSON.parse(DmusicNative.getFolders()); }catch(e){ return []; } }
+/* 1.23: the Windows app (Electron). It finds the music on every drive of the PC by itself, like the phone app, and plays
+   the files straight from disk (app://dorchestra/saf/<folder>/<file path>, served by the Windows app). */
+const DESKTOP=!!(window.dmDesk && window.dmDesk.isDesktop);
+if(DESKTOP){
+  try{ dmDesk.onLibChanged(()=>{ setTimeout(()=>{ try{ runStorageScan(); }catch(e){} },600); }); }catch(e){}
+  try{ dmDesk.onMinimize(()=>{ try{ if(document.body.classList.contains('nav-rail') && !state.settings.railMini && state.settings.tabLabels!==false) toggleRail(true); }catch(e){} }); }catch(e){}
+  setTimeout(async()=>{ try{ await libReady; dmDesk.onOpenFiles(json=>{ try{ openExternalFiles(JSON.parse(json)); }catch(e){} }); }catch(e){} },0);
+}
+function nativeFolders(){ try{ return JSON.parse(DESKTOP? dmDesk.getFolders() : DmusicNative.getFolders()); }catch(e){ return []; } }
 function nativePickFolder(){
   return new Promise(res=>{
     window.__dmFolderPicked=(id,name)=>res(id? {id:String(id),name:name||'Folder',ok:true} : null);
+    if(DESKTOP){ try{ dmDesk.pickFolder().then(f=>res(f && f.id? {id:String(f.id),name:f.name||'Folder',ok:true} : null)); }catch(e){ res(null); } return; }
     try{ DmusicNative.pickFolder(); }catch(e){ res(null); }
   });
 }
@@ -3858,6 +3878,7 @@ function nativeList(id,onProgress){
       if(onProgress) onProgress(out.length);
       if(done) res(out);
     };
+    if(DESKTOP){ try{ dmDesk.scanFolder(String(id),(json,done)=>window.__dmScan(id,json,done)); }catch(e){ res(out); } return; }
     try{ DmusicNative.scanFolder(String(id)); }catch(e){ res(out); }
   });
 }
@@ -3934,7 +3955,7 @@ async function openNativeFoldersDialog(){
   const fs=nativeFolders();
   const dev=fs.some(f=>f.dev), canAsk=nativeCanAskStorage();
   openModal('<div class="sc-title">Folders to scan</div><div class="ex-list">'+
-    (fs.length? fs.map(f=>'<div class="ex-row" data-id="'+escapeHtml(f.id)+'"><div><b>'+escapeHtml(f.name)+'</b><small>'+(f.dev? 'Automatic \u2014 internal storage and SD card, checked every time you open D’Orchestra' : f.ok!==false? 'Automatic \u2014 checked every time you open D’Orchestra' : 'Access was removed \u2014 add the folder again')+'</small></div><button class="tb-btn" data-a="rm" aria-label="Remove folder">'+mi('close',22)+'</button></div>').join('')
+    (fs.length? fs.map(f=>'<div class="ex-row" data-id="'+escapeHtml(f.id)+'"><div><b>'+escapeHtml(f.name)+'</b><small>'+(f.dev? (DESKTOP? 'Automatic \u2014 every drive on this PC, checked every time you open D’Orchestra' : 'Automatic \u2014 internal storage and SD card, checked every time you open D’Orchestra') : f.ok!==false? 'Automatic \u2014 checked every time you open D’Orchestra' : 'Access was removed \u2014 add the folder again')+'</small></div><button class="tb-btn" data-a="rm" aria-label="Remove folder">'+mi('close',22)+'</button></div>').join('')
       : '<p class="sc-empty">No folders yet. Allow access to music so D’Orchestra finds every song on your phone by itself, or add only the folder where your music lives. Either way D’Orchestra checks for new and deleted songs every time you open the app.</p>')+
     '</div>'+(canAsk && !dev? '<div style="padding:0 24px 8px"><button class="sc-link" data-a="dev">Use all music on this device</button></div>' : '')+
     '<div class="dlg-btns"><button data-a="back">BACK</button><button data-a="add">ADD FOLDER</button></div>');
@@ -3943,7 +3964,7 @@ async function openNativeFoldersDialog(){
   $('#modal [data-a="add"]').addEventListener('click',async()=>{ const f=await nativePickFolder(); if(f) openNativeFoldersDialog(); });
   $all('#modal [data-a="rm"]').forEach(b=>b.addEventListener('click',()=>{
     const id=b.closest('.ex-row').getAttribute('data-id');
-    try{ DmusicNative.removeFolder(id); }catch(e){}
+    try{ if(DESKTOP) dmDesk.removeFolder(id); else DmusicNative.removeFolder(id); }catch(e){}
     tracksArray().forEach(t=>{ if(t.syncRoot==='n:'+id){ t.syncRoot=null; t.missing=false; idbPutTrack(t); } });
     if(id==='dev') toast('D’Orchestra will no longer look through the whole device');
     openNativeFoldersDialog();
@@ -3964,6 +3985,86 @@ function nativeWidgetSync(){
     if(payload===nwLast) return; nwLast=payload; DmusicNative.setWidgetData(payload);
   }catch(e){}
 }
+/* 1.21: the lock screen (Android) shows the current song's lyrics, lit line by line: send them along with the song */
+let lkLyrLast='';
+function lockLyricsSync(){
+  try{
+    if(!NATIVE || !DmusicNative.setLockLyrics) return;
+    const t=currentTrack(); if(!t) return;
+    const L=lyrText(t), title=t.title||'', artist=dispName(t.artist||'','artist');
+    const sig=t.id+'|'+title+'|'+artist+'|'+(L? L.text.length+':'+L.text.slice(0,40) : '-')+'|'+(t.lyrOffset||0);
+    if(sig===lkLyrLast) return; lkLyrLast=sig;
+    const o={title:title, artist:artist};
+    if(L){
+      const d=parseLrc(L.text);
+      if(d.synced) o.lrc=d.lines.map(l=>[Math.max(0,Math.round((l.t-(d.offset||0)-((t.lyrOffset||0)/1000))*1000)), l.text]);
+      else o.plain=d.lines.map(l=>l.text).join('\n').trim();
+    }
+    DmusicNative.setLockLyrics(JSON.stringify(o));
+  }catch(e){}
+}
+/* Settings > D’Orchestra lock-screen (Android): the same choices as Musicolet’s */
+function lockPrefs(){ try{ return JSON.parse(DmusicNative.getLockPrefs()); }catch(e){ return null; } }
+function renderLockPage(c){
+  c.classList.add('fullp');
+  const p=lockPrefs();
+  if(!p){ c.innerHTML='<div class="setpage">'+subTopbar('D’Orchestra lock-screen')+'<div class="set-info">Update the Android app to use D’Orchestra’s lock-screen.</div></div>'; $('#setBack').addEventListener('click',settingsBack); return; }
+  const on=!!p.on, dis=!on, bgName={art:'Album art',black:'Black (AMOLED)',wall:'Wallpaper'};
+  const ck=(k,label,desc)=>mrow(label,desc||'',mcheck('lk-'+k,!!p[k],dis),dis?' data-dim="1"':'');
+  c.innerHTML='<div class="setpage">'+subTopbar('D’Orchestra lock-screen')+'<div class="settings-grid">'+
+    '<div class="set-group"><h3>Lock-screen</h3>'+
+      '<div class="set-info">D’Orchestra’s lock-screen shows music controls above your phone’s lock screen while music plays. Closing it (swipe sideways) doesn’t unlock your phone.</div>'+
+      mrow('D’Orchestra lock-screen',(on && !p.overlay)? 'Needs “Display over other apps”: tap to allow it' : '',switchHtml('lk-on',on && p.overlay))+
+      (on && !p.overlay? mrow('Allow “Display over other apps”','Android only lets an app show its own lock-screen with this permission','',' id="lk-perm" data-tap="1"') : '')+
+    '</div>'+
+    '<div class="set-group"><h3>Background</h3>'+
+      mrow('Background',bgName[p.bg]||'Album art','',' id="lk-bg" data-tap="1"'+(dis?' data-dim="1"':''))+
+      mrow('Wallpaper picture',p.picture? 'Your own picture (tap to change or remove)' : 'Your phone’s wallpaper. Tap to choose a picture instead','',' id="lk-pic" data-tap="1"'+(dis||p.bg!=='wall'?' data-dim="1"':''))+
+    '</div>'+
+    '<div class="set-group"><h3>Controls</h3>'+
+      ck('swipe','Swipe-up for next song and swipe-down for previous song')+
+      ck('panels','Show currently playing queue and Lyrics','Top left: the queue. Top right: the lyrics')+
+      ck('ffrew','Fast-forward and rewind buttons')+
+      ck('addBtn','Show “Add to playlists” instead of “Close button” when music is playing')+
+    '</div>'+
+    '<div class="set-group"><h3>When to show it</h3>'+
+      ck('hidePaused','Don’t show D’Orchestra lock-screen if audio is paused for more than 1 minute')+
+      ck('hideUnlocked','Don’t show D’Orchestra lock-screen if device is already unlocked when display is turned on','If the phone is unlocked with fingerprint or face, or has no screen lock, it is already unlocked when the display turns on. Turn this on if you don’t want to see D’Orchestra’s lock-screen then.')+
+      ck('keepOn','Keep screen on, when D’Orchestra lock-screen is being shown')+
+      ck('keepOnLyrics','Keep screen on, when lyrics are being shown')+
+    '</div>'+
+    '<div class="set-group"><h3>Try it</h3>'+mrow('Preview the lock-screen','Opens it now, as it looks over your lock screen','',' id="lk-prev" data-tap="1"'+(dis?' data-dim="1"':''))+'</div>'+
+  '</div></div><input type="file" id="lk-file" accept="image/*" hidden>';
+  $('#setBack').addEventListener('click',settingsBack); attachSubSearch(c);
+  const save=o=>{ try{ DmusicNative.setLockPrefs(JSON.stringify(o)); }catch(e){} renderLockPage(c); };
+  $('#lk-on').addEventListener('change',e=>{
+    if(e.target.checked && !p.overlay){ save({on:true}); toast('Allow “Display over other apps” for D’Orchestra, then come back'); try{ DmusicNative.askLockOverlay(); }catch(x){} return; }
+    save({on:e.target.checked}); lkLyrLast=''; lockLyricsSync();
+  });
+  const pm=$('#lk-perm'); if(pm) pm.addEventListener('click',()=>{ try{ DmusicNative.askLockOverlay(); }catch(x){} });
+  ['swipe','panels','ffrew','addBtn','hidePaused','hideUnlocked','keepOn','keepOnLyrics'].forEach(k=>{ const el=$('#lk-'+k); if(el) el.addEventListener('change',e=>save({[k]:e.target.checked})); });
+  $('#lk-bg').addEventListener('click',()=>{ if(dis) return;
+    openModal('<div class="dlg-title">'+mi('image',26)+'<span>Background</span></div><div class="rdo-list">'+['art','black','wall'].map(k=>'<button class="rdo-row" data-k="'+k+'"><span class="qd-radio'+(p.bg===k?' on':'')+'"></span><span>'+bgName[k]+'</span></button>').join('')+'</div><div style="height:12px"></div>');
+    $all('#modal [data-k]').forEach(b=>b.addEventListener('click',()=>{ closeModal(); save({bg:b.getAttribute('data-k')}); }));
+  });
+  $('#lk-pic').addEventListener('click',()=>{ if(dis) return;
+    if(p.picture){ openModal('<div class="dlg-title">'+mi('image',26)+'<span>Wallpaper picture</span></div><div class="dlg-btns"><button data-a="rm">USE PHONE WALLPAPER</button><button data-a="pick">CHOOSE PICTURE</button></div>');
+      $('#modal [data-a="rm"]').addEventListener('click',()=>{ closeModal(); try{ DmusicNative.setLockPicture(''); }catch(e){} save({bg:'wall'}); });
+      $('#modal [data-a="pick"]').addEventListener('click',()=>{ closeModal(); $('#lk-file').click(); });
+    } else $('#lk-file').click();
+  });
+  $('#lk-file').addEventListener('change',e=>{
+    const f=e.target.files && e.target.files[0]; if(!f) return;
+    const img=new Image(), u=URL.createObjectURL(f);
+    img.onload=()=>{ const r=Math.min(1,1600/Math.max(img.width,img.height)), cv=document.createElement('canvas'); cv.width=Math.round(img.width*r); cv.height=Math.round(img.height*r);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(u);
+      try{ DmusicNative.setLockPicture(cv.toDataURL('image/jpeg',0.88).split(',')[1]); }catch(x){} save({bg:'wall'}); toast('Lock-screen picture set'); };
+    img.onerror=()=>{ URL.revokeObjectURL(u); toast('Could not open that picture'); };
+    img.src=u;
+  });
+  $('#lk-prev').addEventListener('click',()=>{ if(dis) return; lkLyrLast=''; lockLyricsSync(); try{ DmusicNative.previewLock(); }catch(e){} });
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && NATIVE && state.view==='settings' && state.settingsSection==='lock'){ const c=document.querySelector('#view .setpage'); if(c) renderView(); } });
 let nsLast='', nsCoverFor=null, nsCover='';
 /* Covers come from Android's own reader: embedded picture, the system music thumbnail, or cover.jpg / folder.jpg */
 let artPend=[], artT=0;
@@ -4041,7 +4142,7 @@ async function openExternalFiles(list){
    or picked under "Open with". Songs already in the library play from there; others play without being added. */
 const PC_OS= !NATIVE && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const PC_WIN= PC_OS && /Windows/i.test(navigator.userAgent);
-function pcInstalled(){ try{ return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches; }catch(e){ return false; } }
+function pcInstalled(){ if(DESKTOP) return true; try{ return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches; }catch(e){ return false; } }
 async function openPcFiles(files){
   await libReady;
   const ids=[]; let skipped=0;
@@ -4111,6 +4212,7 @@ function nativeSync(){
   Promise.resolve().then(()=>{
     nativeSync._q=false;
     nativeWidgetSync();
+    lockLyricsSync();
     const t=currentTrack(); if(!t) return;
     const playing=!!state.playing, sig=t.id+'|'+playing+'|'+t.title+'|'+t.artist+'|'+(t.picUrl?1:0);
     if(sig===nsLast) return; nsLast=sig;
@@ -4180,6 +4282,15 @@ if(NATIVE){
   setTimeout(async()=>{ await libReady; setTimeout(()=>{ try{ const pa=DmusicNative.takePendingAction(); if(pa) window.__dmMedia(pa); }catch(e){} },900);
     setTimeout(()=>{ try{ if(DmusicNative.takeOpenRequests){ const l=JSON.parse(DmusicNative.takeOpenRequests()||'[]'); if(l.length) openExternalFiles(l); } }catch(e){} },1200); },0);
   window.__dmOpen=function(json){ try{ openExternalFiles(JSON.parse(json)); }catch(e){} };
+  /* 1.21: first launch -> ask for music access straight away and find every song on the phone (no folders to set up) */
+  setTimeout(async()=>{ await libReady; setTimeout(async()=>{
+    try{
+      if(state.settings.autoAsked || tracksArray().length || !nativeCanAskStorage() || onboardOpen()) return;   // the welcome pages ask on their set-up page instead
+      state.settings.autoAsked=1; persistSettings();
+      if(nativeHasStorage()){ runStorageScan(); return; }
+      const ok=await nativeAskStorage(); if(ok){ runStorageScan(); try{ if(onboardOpen()) paintSetup(); }catch(e){} }
+    }catch(e){}
+  },700); },0);
   /* MediaStore changed while the app is open (new download, deleted song...) */
   window.__dmLibChanged=function(){
     if(scanJob){ clearTimeout(window.__dmLibChanged._t); window.__dmLibChanged._t=setTimeout(window.__dmLibChanged,5000); return; }
@@ -4216,6 +4327,7 @@ async function runStorageScan(){
   runNativeScanJob(nf,{silent:!first});
 }
 async function tryReconnectFolder(){
+  if(DESKTOP){ runStorageScan(); return; }
   if(NATIVE){ await libReady; const nf=nativeFolders(); if(nf.length) runNativeScanJob(nf,{silent:true}); return; }
   if(folderAccessMode()!=='ok') return;
   await libReady;
@@ -5927,6 +6039,7 @@ const MI={
   restore:'M14 12c0-1.1-.9-2-2-2s-2 .9-2 2 .9 2 2 2 2-.9 2-2zm-2-9c-4.97 0-9 4.03-9 9H0l4 4 4-4H5c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.51 0-2.91-.49-4.06-1.3l-1.42 1.44C8.04 20.3 9.94 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9z',
   check:'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
   delete:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  menu_open:'M3 18h13v-2H3v2zm0-5h10v-2H3v2zm0-7v2h13V6H3zm18 9.59L17.42 12 21 8.41 19.59 7l-5 5 5 5L21 15.59z',
   image:'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
   share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z'
 };
@@ -5979,7 +6092,8 @@ function renderView(){
   if(state.view==='queues') state.view='queue';
   const v=state.view, isPlayer=v==='player';
   const key=v+'|'+state.viewParam+'|'+state.folderPath;
-  const keep=(key===lastScrollKey)? c.scrollTop : 0;
+  if(lastScrollKey && lastScrollKey!==key){ renderView._mem=renderView._mem||{}; renderView._mem[lastScrollKey]=c.scrollTop; }
+  const keep=(key===lastScrollKey)? c.scrollTop : ((renderView._mem && renderView._mem[key]) || 0);   // 1.21: each folder level keeps how far down you were
   lastScrollKey=key;
   $('#npOverlay').hidden=!isPlayer; c.hidden=isPlayer;
   syncMiniBar();
@@ -6406,19 +6520,30 @@ function paintSearch(){
   if(albums.length) html+='<div class="sres-h">Albums</div>'+albums.map(n=>'<button class="frow" data-g="albums" data-name="'+escapeHtml(n)+'">'+mi('album',26)+'<span class="fname">'+escapeHtml(dispName(n,'album'))+'</span></button>').join('');
   if(artists.length) html+='<div class="sres-h">Artists</div>'+artists.map(n=>'<button class="frow" data-g="artists" data-name="'+escapeHtml(n)+'">'+mi('person',26)+'<span class="fname">'+escapeHtml(dispName(n,'artist'))+'</span></button>').join('');
   if(songs.length) html+='<div class="sres-h">Songs · '+songs.length+'</div><div class="track-list" id="sresSongs"></div>';
-  if(!html) html=emptyState('⌕','No results','Try a different spelling.');
-  body.innerHTML=html;
-  $all('.frow',body).forEach(b=>b.addEventListener('click',()=>{ pushHist(q); const g=b.getAttribute('data-g'), nm=b.getAttribute('data-name'); closeSearch(); state.view=g; state.viewParam=nm; renderView(); }));
+  const webRow='<button class="frow sres-web" id="sresWeb">'+mi('language',26)+'<span class="fname">Search the web for “'+escapeHtml(q)+'”</span></button>';
+  if(!html) html=emptyState('⌕','No results in your music','Try a different spelling, or search the web.');
+  body.innerHTML=webRow+html;
+  $('#sresWeb').addEventListener('click',e=>{ e.stopPropagation(); pushHist(q); openWebBrowser(q); });
+  $all('.frow[data-g]',body).forEach(b=>b.addEventListener('click',()=>{ pushHist(q); const g=b.getAttribute('data-g'), nm=b.getAttribute('data-name'); closeSearch(); state.view=g; state.viewParam=nm; renderView(); }));
   if(songs.length) renderChunked($('#sresSongs'), songs, (t,i)=>trackRowHtml(t,{idx:i}), {fromLabel:'Search: '+q, onPlay:()=>{ pushHist(q); setTimeout(()=>{ closeSearch(); navigate('queue'); },0); }}, 100, body);
 }
 
+/* 1.22: the browser inside the app. Android: D’Orchestra’s own browser (Google search, downloads go to Music/D’Orchestra and
+   join the library). Windows app: its browser window (downloads go to Music\D’Orchestra). A plain web page can’t hold
+   another website inside it, so the web version opens Google in a new browser tab. */
+function webSearchUrl(q){ q=String(q||'').trim(); if(!q) return 'https://www.google.com/'; if(/^(https?):\/\//i.test(q)) return q; if(!/\s/.test(q) && /^[^\s\/]+\.[a-z]{2,}(\/.*)?$/i.test(q)) return 'https://'+q; return 'https://www.google.com/search?q='+encodeURIComponent(q); }
+function openWebBrowser(q){
+  try{ if(NATIVE && DmusicNative.openBrowser){ DmusicNative.openBrowser(String(q||'')); return; } }catch(e){}
+  try{ if(window.dmDesk && dmDesk.openBrowser){ dmDesk.openBrowser(webSearchUrl(q)); return; } }catch(e){}
+  try{ window.open(webSearchUrl(q),'_blank','noopener'); }catch(e){}
+}
 /* ---------- ⋮ menu + dialogs ---------- */
 function closeMainMenu(){ $all('.mainmenu,.menu-backdrop').forEach(e=>e.remove()); }
 function openMainMenu(){
   if($('.mainmenu')){ closeMainMenu(); return; }
   const tools=[['content_cut','Audio editor',()=>navigate('editor')],['movie','Video to audio',()=>navigate('converter')],['notifications_active','Ringtone maker',()=>openRingtoneMaker(null)],['auto_awesome','Year in music',()=>openYearInMusic()],['bar_chart','Listening stats',openStats],['subtitles','Lyrics finder',()=>openTool('lyrfind')],['file_copy','Duplicate songs',openDuplicates],['cleaning_services','Fix song details',()=>openFixDetails('sites')],['delete','Recycle bin',()=>openTool('bin')],['directions_car','Car mode',()=>openCarMode(false)]];
   if(pipSupported()) tools.push(['picture_in_picture_alt','Mini player window',openPipPlayer]);
-  const items=[['equalizer','Equalizer',()=>navigate('equalizer')],['snooze','Sleep timer',openSleepDialog],['refresh','Scan',openScanDialog],['build','Tools',null,tools],['settings','Settings',()=>navigate('settings')],['info_fill','Help and info',openHelpDialog],['power','Close app',closeApp]];
+  const items=[['equalizer','Equalizer',()=>navigate('equalizer')],['snooze','Sleep timer',openSleepDialog],['refresh','Scan',openScanDialog],['language','Browser',()=>openWebBrowser('')],['build','Tools',null,tools],['settings','Settings',()=>navigate('settings')],['info_fill','Help and info',openHelpDialog],['power','Close app',closeApp]];
   const bd=document.createElement('div'); bd.className='menu-backdrop'; bd.addEventListener('click',closeMainMenu);
   const m=document.createElement('div'); m.className='mainmenu'; m.setAttribute('role','menu');
   const paint=(list,sub)=>{
@@ -6809,10 +6934,24 @@ function allTabOrder(){ const o=(state.settings.tabOrder||[]).filter(id=>TAB_DEF
    Now playing opens from the mini player, which is always shown there while a song is loaded */
 function isMobileDevice(){ try{ if(NATIVE) return true; if(WIN_PC) return false; return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); }catch(e){ return false; } }
 function visibleTabs(){ const hidden=state.settings.hiddenTabs||[], mob=isMobileDevice(); return allTabOrder().filter(id=> id==='player'? !mob : !hidden.includes(id)); }
+/* icons only when the user turned the names off, or (side tabs) shrank them */
+function applyRailMini(){
+  const rail=document.body.classList.contains('nav-rail');
+  document.body.classList.toggle('no-tab-labels',state.settings.tabLabels===false || (rail && !!state.settings.railMini));
+}
+function toggleRail(mini){
+  state.settings.railMini= mini==null? !state.settings.railMini : !!mini; persistSettings(); applyRailMini();
+  try{ updateNavActive(); }catch(e){}
+  setTimeout(()=>{ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },230);
+}
+document.addEventListener('click',e=>{ const b=e.target.closest && e.target.closest('[data-railtog]'); if(b){ e.preventDefault(); e.stopPropagation(); toggleRail(); } },true);
+/* Windows: minimising the app shrinks expanded side tabs too */
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && WIN_PC && document.body.classList.contains('nav-rail') && !state.settings.railMini && state.settings.tabLabels!==false) toggleRail(true); });
 function renderTabs(){
   const ids=visibleTabs().concat(['search','menu']);
-  document.body.classList.toggle('no-tab-labels',state.settings.tabLabels===false);
-  $('#tabstrip').innerHTML='<span class="nav-ind" id="navInd"></span>'+ids.map(id=>'<button class="nav-item" data-view="'+id+'" aria-label="'+TAB_DEFS[id].label+'"><span class="nv-i">'+mi(TAB_DEFS[id].icon,24)+'</span><span class="nv-l">'+TAB_DEFS[id].short+'</span></button>').join('');
+  applyRailMini();
+  const tog=w=>'<button class="rail-tog '+w+'" data-railtog="1" aria-label="Shrink or expand the tabs" title="Shrink or expand the tabs">'+mi('menu_open',22)+'<span>'+(w==='top'? 'Shrink tabs' : '')+'</span></button>';
+  $('#tabstrip').innerHTML='<span class="nav-ind" id="navInd"></span>'+tog('top')+ids.map(id=>'<button class="nav-item" data-view="'+id+'" aria-label="'+TAB_DEFS[id].label+'"><span class="nv-i">'+mi(TAB_DEFS[id].icon,24)+'</span><span class="nv-l">'+TAB_DEFS[id].short+'</span></button>').join('')+tog('bot');
   updateNavActive();
 }
 
@@ -7030,6 +7169,7 @@ async function lyrLookup(t,quiet){
   return r;
 }
 function renderLyrics(){
+  lockLyricsSync();
   const stage=$('#npStage'), box=$('#npLyrics'), t=currentTrack(), on=!!state.showLyrics;
   stage.classList.toggle('ly-on',on); box.hidden=!on;
   const b=$('#npLyr'); if(b){ b.innerHTML=mi('lyrics_ic',24); b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-label',on? 'Hide lyrics' : 'Lyrics'); }
@@ -7835,6 +7975,7 @@ function renderSettingsView(c){
   const def=SET_SECTIONS.find(x=>x[0]===sec)||SET_SECTIONS[0];
   if(sec==='headset'){ renderHeadsetPage(c); return; }
   if(sec==='widgets'){ renderWidgetsPage(c); return; }
+  if(sec==='lock' && NATIVE){ renderLockPage(c); return; }
   if(sec==='interface'){ renderInterfacePage(c); return; }
   if(sec==='library'){ renderLibraryPage(c); return; }
   if(sec==='backup'){ renderBackupPage(c); return; }
@@ -10723,8 +10864,19 @@ async function castPrompt(){
     else toast('This browser can\'t cast local files — try AirPlay in Safari, or your browser\'s "Cast tab" option');
   }
 }
-function navigate(view){
+/* 1.21: every tab remembers where you were (folder depth, the album / artist / playlist open, how far down): leave
+   Folders 5 levels deep, look at Albums, come back -> the same folder. Tapping the tab you are already on goes to its top. */
+const TAB_MEM_VIEWS=['folders','albums','artists','genres','playlists'];
+let tabMem=(()=>{ try{ return JSON.parse(localStorage.getItem('stems:tabMem')||'{}')||{}; }catch(e){ return {}; } })();
+function rememberTab(){
+  if(!TAB_MEM_VIEWS.includes(state.view)) return;
+  const c=$('#viewContainer');
+  tabMem[state.view]={vp:state.viewParam, fp:state.folderPath, top:c? c.scrollTop : 0};
+  try{ localStorage.setItem('stems:tabMem',JSON.stringify(tabMem)); }catch(e){}
+}
+function navigate(view,opts){
   if(view==='queues') view='queue';
+  rememberTab();
   let vp=null;
   if(view==='library'){ view='playlists'; vp='smart:all'; }
   else if(view==='favorites'){ view='playlists'; vp='smart:fav'; }
@@ -10737,8 +10889,11 @@ function navigate(view){
   if(!$('#searchScreen').hidden) closeSearch();
   if(view==='settings') state.settingsSection=null; state.settingsSub=null;
   if(view==='equalizer') eqSub=null;
+  const mem=opts && opts.restore && vp==null && TAB_MEM_VIEWS.includes(view)? tabMem[view] : null;
+  if(mem){ state.viewParam=mem.vp==null? null : mem.vp; if(mem.fp!==undefined) state.folderPath=mem.fp; }
   const wasPlayer=!$('#npOverlay').hidden;
   renderView();
+  if(mem && mem.top){ const c=$('#viewContainer'); if(c){ c.scrollTop=mem.top; requestAnimationFrame(()=>{ c.scrollTop=mem.top; }); } }
   if(view==='player' && !wasPlayer){ const o=$('#npOverlay'); o.classList.remove('np-enter'); void o.offsetWidth; o.classList.add('np-enter'); setTimeout(()=>o.classList.remove('np-enter'),400); }
   else animateView();
 }
@@ -10746,7 +10901,7 @@ $('#tabstrip').addEventListener('click',e=>{
   const b=e.target.closest('.nav-item'); if(!b) return;
   const v=b.getAttribute('data-view');
   haptic('tap');
-  if(v==='search') openSearch(); else if(v==='menu') openMainMenu(); else navigate(v);
+  if(v==='search') openSearch(); else if(v==='menu') openMainMenu(); else navigate(v, v===state.view? null : {restore:true});
 });
 $('#searchBack').addEventListener('click',closeSearch);
 $('#searchField').addEventListener('input',paintSearch);
@@ -10806,7 +10961,7 @@ function applyNpLayout(force){
   const wide=npWideWanted();
   let phoneLand=false; try{ phoneLand= wide && window.innerHeight<560 && (NATIVE || matchMedia('(pointer:coarse)').matches); }catch(e){}
   document.body.classList.toggle('np-land-phone',phoneLand);
-  if(document.body.classList.contains('nav-rail')!==wide){ document.body.classList.toggle('nav-rail',wide); applyTabBarPosition(); }
+  if(document.body.classList.contains('nav-rail')!==wide){ document.body.classList.toggle('nav-rail',wide); applyTabBarPosition(); applyRailMini(); }
   if(wide===npWide && !force) return;
   npWide=wide; document.body.classList.toggle('np-wide',wide);
   const wrap=$('.np-wrap'), g=$all('.np-actions .grp'), tuck=$('.np-tucked'), ctrl=$('.np-ctrl');
@@ -11034,7 +11189,7 @@ function setupItems(){
     {k:'tones', icon:'notifications_active', title:'Set songs as ringtones', desc:'Only needed for the ringtone maker.', opt:true, ok:()=> !has('hasWriteSettings') || N('hasWriteSettings'), ask:()=>{ try{ DmusicNative.requestWriteSettings(); }catch(e){} }}
   ];
   const items=[
-    {k:'music', icon:'library_music', title:'Your music', desc: tracksArray().length? 'Add more any time with ⋮ → Scan.' : (WIN_PC? 'Choose the folder on your PC where your songs are, or pick some songs.' : 'Choose the folder where your songs are, or pick some songs.'), need:true,
+    {k:'music', icon:'library_music', title:'Your music', desc: tracksArray().length? 'Add more any time with ⋮ → Scan.' : (DESKTOP? 'D’Orchestra is looking through your PC for music by itself. You can also add a folder.' : WIN_PC? 'Choose the folder on your PC where your songs are, or pick some songs.' : 'Choose the folder where your songs are, or pick some songs.'), need:true,
       ok:()=>tracksArray().length>0, label:'Choose folder', ask:()=>{ try{ startScan({}); }catch(e){ $('#importFiles').click(); } }, alt:['Pick songs',()=>$('#importFiles').click()]}
   ];
   if(navigator.storage && navigator.storage.persist) items.push({k:'keep', icon:'lock', title:'Keep your library saved', desc:'Asks your browser not to clear your songs and playlists when space runs low.', ok:()=>!!obPersisted,
@@ -11907,7 +12062,7 @@ Object.assign(MI,{ lyrics_ic:'M14 3H5c-1.1 0-2 .9-2 2v14l3-3h5.6a5.4 5.4 0 01-.1
   fast_rewind:MI.fast_rewind||'M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z', fast_forward:MI.fast_forward||'M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z',
   subtitles:'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z',
   wifi_off:'M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z' });
-const LRC_SITE='https://lrclib.net', LRC_APP='DOrchestra 1.20.0 (music player for Android and the web)';
+const LRC_SITE='https://lrclib.net', LRC_APP='DOrchestra 1.23.0 (music player for Android and the web)';
 function lrcBase(){ return window.__dmLrcBase || LRC_SITE; }
 function lrcOn(){ return state.settings.lyricsOnline===true; }
 function hasLyrics(t){ return !!t && !!((t.lrc && t.lrc.trim()) || (t.lyrics && t.lyrics.trim())); }
@@ -12788,6 +12943,7 @@ function openSpeedPanel(anchor){
 }
 { const _cx=closeExtraPops; closeExtraPops=function(){ return closeSpeedPop() || _cx(); }; }
 window.__dm120={ lyrText, parseLrc, lyricsfileToLrc, yamlLite, lrcFind, ovhFind, lyrDownload, lyrToggle, lyCur, ly, lyricsCache:()=>lyricsCache };
+window.__dm121={lockLyricsSync:f=>{ if(f) lkLyrLast=''; lockLyricsSync(); }, tabMem:()=>tabMem, toggleRail:m=>toggleRail(m)};
 window.__dm119={ navigate:v=>navigate(v), tracksArray:()=>tracksArray(), openAlbumEditor, albumNetMatches, albumTracklist, alMatchTracks, songFingerprint, acidMatches, tgIdentify, openAcoustidSetup, gselTracks:()=>selGroup? gselTracks() : [], gselKeys:()=>selGroup? gselKeys() : [], selGroup:()=>selGroup, folderSongs, chromaprintLoad };
 window.__dm117={openSpeedPanel,closeSpeedPop,openPcFiles,openDefaultAppHelp,openAppIconHelp,pcInstalled,cardNav,stallCheck,
   sndLog:()=>sndLog.slice(),errLog:()=>errLog.slice(),soundPath:()=>path,wantPath,fxNeeded,jumpWatch,jumps:()=>jumpN,pendWrites:()=>Array.from(pendWrites.keys()),flushPendWrites,netMatches,netNorm,netScore,openCoverFinder,closeCoverFinder,netCoverFetch,applyNetCover,openTagEditor,itOk};

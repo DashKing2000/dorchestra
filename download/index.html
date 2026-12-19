@@ -84,10 +84,11 @@ svg.i{width:24px;height:24px;fill:currentColor;flex:none}
 .btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
 .btn b{display:block;font-size:16px;font-weight:600;line-height:1.25}
 .btn small{display:block;font-size:13px;color:var(--ink2);line-height:1.3}
-.btn.main,.is-desktop .cta .pc{background:var(--v);border-color:var(--v);color:#fff}
-.btn.main small,.is-desktop .cta .pc small{color:rgba(255,255,255,.78)}
-.btn.main:hover,.is-desktop .cta .pc:hover{background:var(--vh);border-color:var(--vh)}
-.cta .pc{order:2}.is-desktop .cta .pc{order:0}
+.btn.main,.is-desktop .cta .win{background:var(--v);border-color:var(--v);color:#fff}
+.btn.main small,.is-desktop .cta .win small{color:rgba(255,255,255,.78)}
+.btn.main:hover,.is-desktop .cta .win:hover{background:var(--vh);border-color:var(--vh)}
+.cta .win{order:1}.cta .pc{order:2}.is-desktop .cta .win{order:0}.is-desktop .cta .pc{order:1}
+.is-android .cta .win,.is-ios .cta .win{display:none}
 .is-desktop .cta .and{order:3;background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.26);color:var(--ink)}
 .is-desktop .cta .and small{color:var(--ink2)}
 .is-desktop .cta .and:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
@@ -126,17 +127,21 @@ svg.i{width:24px;height:24px;fill:currentColor;flex:none}
       <p class="lede">A music player for the songs on your phone and PC.</p>
       <p class="sub">Free, with no ads and no account. Your music stays on your device and plays without internet.</p>
       <div class="cta">
-        <a class="btn and main" href="DOrchestra-1.20.0.apk" download data-apk>
+        <a class="btn and main" href="DOrchestra-1.23.0.apk" download data-apk>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-          <span><b>Download for Android</b><small>Version 1.20.0, 1.2 MB</small></span>
+          <span><b>Download for Android</b><small>Version 1.23.0, 1.2 MB</small></span>
+        </a>
+        <a class="btn win" href="https://github.com/DashKing2000/dorchestra/releases/latest/download/DOrchestra-Setup.exe" data-win>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          <span><b>Download for Windows</b><small>Installer, version 1.23.0, 113 MB</small></span>
         </a>
         <a class="btn pc" href="../" data-app>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
-          <span><b>Use it on your PC</b><small>Opens in Chrome, Edge or Brave</small></span>
+          <span><b>Use it in your browser</b><small>Nothing to install</small></span>
         </a>
       </div>
       <p class="ios-note">There’s no iPhone version yet. You can use D’Orchestra on an Android phone or a PC.</p>
-      <p class="new"><span>New in 1.20.0</span>Lyrics on Now playing, shown over the blurred cover and lit up line by line.</p>
+      <p class="new"><span>New in 1.23.0</span>A Windows app you install, a built-in browser, and D’Orchestra’s own lock screen on Android.</p>
     </div>
     <div class="stage">
       <div class="glow" aria-hidden="true"></div>
@@ -226,13 +231,13 @@ details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10
         <div class="kind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg><h3 id="andh">On your Android phone</h3></div>
         <p>Download the app file and install it. It isn’t on the Play Store, so your phone will ask you to allow it once.</p>
         <dl class="facts">
-          <div><dt>Version</dt><dd>1.20.0</dd></div>
+          <div><dt>Version</dt><dd>1.23.0</dd></div>
           <div><dt>Size</dt><dd>1.2 MB</dd></div>
           <div><dt>Needs</dt><dd>Android 7.0+</dd></div>
         </dl>
-        <a class="btn main" href="DOrchestra-1.20.0.apk" download data-apk>
+        <a class="btn main" href="DOrchestra-1.23.0.apk" download data-apk>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-          <span><b>Download for Android</b><small>DOrchestra-1.20.0.apk</small></span>
+          <span><b>Download for Android</b><small>DOrchestra-1.23.0.apk</small></span>
         </a>
         <div class="qr" id="qrbox"><div id="qr" role="img" aria-label="QR code for this page"></div><p><b>On a computer right now?</b>Point your phone’s camera at this code to open this page on your phone, then download it there.</p></div>
         <ol class="steps">
@@ -242,22 +247,27 @@ details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10
           <li><span><b>Open D’Orchestra</b> and let it see your music. Your songs appear in a few seconds.</span></li>
         </ol>
         <p class="note"><b>Updating?</b> Download the new version and install it over the old one. Your songs, playlists, favourites and settings stay as they are.</p>
-        <details class="sum"><summary>Check the file (released 1 December 2026)</summary><code>SHA-256: 24e87d759228b1fff49441d9fbc03ea71484116ab77d741f223f11ed1795a393</code></details>
+        <details class="sum"><summary>Check the file (released 19 December 2026)</summary><code>SHA-256: 8ff73d789c52714b2a0c6d8b00bf0af71e7e9a9d8752e2f7454e22d8ce518bda</code></details>
       </article>
 
       <article class="way" id="pc" aria-labelledby="pch">
         <div class="kind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg><h3 id="pch">On your PC</h3></div>
-        <p>Nothing to download. D’Orchestra opens in your browser and can be installed like a normal app, with its own window and a place in your Start menu.</p>
-        <a class="btn main" href="../" data-app>
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
-          <span><b>Open D’Orchestra</b><small>Best in Chrome, Edge or Brave</small></span>
+        <p>Install the Windows app: it finds every song on your PC by itself and has a built-in browser. Or use it in your browser with nothing to install.</p>
+        <dl class="facts">
+          <div><dt>Version</dt><dd>1.23.0</dd></div>
+          <div><dt>Size</dt><dd>113 MB</dd></div>
+          <div><dt>Needs</dt><dd>Windows 10+</dd></div>
+        </dl>
+        <a class="btn main" href="https://github.com/DashKing2000/dorchestra/releases/latest/download/DOrchestra-Setup.exe" data-win>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          <span><b>Download for Windows</b><small>DOrchestra-Setup.exe</small></span>
         </a>
         <ol class="steps">
-          <li><span><b>Open it</b> in Chrome, Edge or Brave.</span></li>
-          <li><span><b>Install it.</b> Click the install icon at the right end of the address bar, or open the browser menu and look for Install D’Orchestra.</span></li>
-          <li><span><b>Choose your music folder.</b> Your songs stay on your computer. After the first visit it works without internet.</span></li>
+          <li><span><b>Download and open the installer.</b> If Windows shows “Windows protected your PC”, click More info, then Run anyway. It shows for new apps that aren’t signed with a paid certificate yet.</span></li>
+          <li><span><b>Click Next, then Install.</b> D’Orchestra gets a desktop shortcut and a place in your Start menu.</span></li>
+          <li><span><b>Open it.</b> It looks through your PC for music by itself; your songs appear in a few moments.</span></li>
         </ol>
-        <p class="note"><b>On Windows,</b> once it’s installed you can right-click a song in File Explorer and choose Open with D’Orchestra.</p>
+        <p class="note"><b>Prefer not to install?</b> <a href="../" data-app>Use D’Orchestra in your browser</a> (Chrome, Edge or Brave). There you choose your music folder once, and you can install it from the address bar.</p>
         <div class="pcshot"><img src="img/pc-queue.webp" alt="D’Orchestra on a PC, showing a queue of songs" width="1440" height="900" loading="lazy"></div>
       </article>
     </div>
@@ -301,6 +311,7 @@ details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10
       <details><summary>Why does my phone warn me when I install it?</summary><p>Android warns about every app that doesn’t come from the Play Store. D’Orchestra is installed straight from this page, so you allow it once. Every version is signed with the same key, which is why updates install over the old one and keep your library.</p></details>
       <details><summary>Which music files does it play?</summary><p>MP3, M4A and AAC, FLAC, OGG, Opus and WAV.</p></details>
       <details><summary>How do I update it?</summary><p>On Android, download the newest version from this page and install it over the old one. On a PC it updates by itself the next time you open it while online.</p></details>
+      <details><summary>On a PC, should I install it or use the browser?</summary><p>Install it if you can: the Windows app finds all your music by itself, plays songs you open from File Explorer, and has a built-in browser. The browser version needs nothing installed, but you choose your music folder yourself.</p></details>
       <details><summary>Is there an iPhone version?</summary><p>Not yet. For now you can use it on Android phones and on PCs.</p></details>
       <details><summary>Are my songs uploaded anywhere?</summary><p>No. On your phone they stay in your phone’s storage. On a PC, D’Orchestra reads them from the folder you choose, and your library stays in that browser on that computer.</p></details>
     </div>
@@ -315,7 +326,7 @@ details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10
 </style>
 <footer class="foot">
   <div class="wrap">
-    <div><a class="brand" href="#"><img src="img/icon-128.webp" alt="" width="28" height="28">D’Orchestra 1.20.0</a><p style="margin-top:10px">Made by Dking in Nigeria.</p></div>
+    <div><a class="brand" href="#"><img src="img/icon-128.webp" alt="" width="28" height="28">D’Orchestra 1.23.0</a><p style="margin-top:10px">Made by Dking in Nigeria.</p></div>
     <p>Lyrics come from LRCLIB and lyrics.ovh. Song details come from MusicBrainz, the Cover Art Archive and Apple’s iTunes Search. Songs are recognised with AcoustID and Chromaprint.</p>
   </div>
 </footer>
@@ -343,7 +354,9 @@ details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10
     ["M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z","Audio editor","Cut a song, add effects and save it as MP3 or WAV, or make a ringtone."],
     ["M14 12c0-1.1-.9-2-2-2s-2 .9-2 2 .9 2 2 2 2-.9 2-2zm-2-9c-4.97 0-9 4.03-9 9H0l4 4 4-4H5c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.51 0-2.91-.49-4.06-1.3l-1.42 1.44C8.04 20.3 9.94 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9z","Backup and restore","Save your playlists, play counts and settings to a file, and bring them back on a new phone."],
     ["M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z","Your colours","Pick a theme and an accent colour, and arrange the tabs your way."],
-    ["M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z","Folders as they are","Play a folder and every folder inside it, in the order you keep them."]];
+    ["M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z","Folders as they are","Play a folder and every folder inside it, in the order you keep them. Each tab remembers where you were."],
+    ["M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z","Its own lock screen","Big clock, cover, controls, the queue and moving lyrics on your phone’s lock screen."],
+    ["M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z","Built-in browser","Search Google and download songs you’re allowed to keep; they join your library by themselves."]];
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
   const rail=document.getElementById('rail');
