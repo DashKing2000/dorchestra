@@ -73,6 +73,23 @@ ipcMain.on('dm:removeFolder', (e, id) => {
   saveCfg(c);
 });
 
+// ---------------------------------------------------------------- 1.23.1: tag edits saved into the song file itself
+// the page builds the new ID3 tag; here it replaces the old one at the start of the MP3 (written to a temporary file, then swapped in)
+ipcMain.handle('dm:writeTag', async (e, file, b64, oldLen) => {
+  try {
+    file = String(file);
+    if (!/\.mp3$/i.test(file) || !allowed(file) || !fs.existsSync(file)) return { ok: false, err: 'refused' };
+    const tag = Buffer.from(String(b64), 'base64'), old = await fs.promises.readFile(file);
+    const n = Math.max(0, Math.min(old.length, parseInt(oldLen, 10) || 0));
+    if (n > 0 && !(old[0] === 0x49 && old[1] === 0x44 && old[2] === 0x33)) return { ok: false, err: 'no-tag' };
+    const out = Buffer.concat([tag, old.subarray(n)]), tmp = file + '.dorchestra-tmp';
+    await fs.promises.writeFile(tmp, out);
+    let tries = 0;
+    for (;;) { try { await fs.promises.rename(tmp, file); break; } catch (err) { if (++tries > 10) { try { fs.unlinkSync(tmp); } catch (x) {} return { ok: false, err: 'busy' }; } await new Promise(r => setTimeout(r, 300)); } }
+    return { ok: true, size: out.length };
+  } catch (err) { return { ok: false, err: String(err && err.code || err) }; }
+});
+
 // ---------------------------------------------------------------- scanning: walk the drives, report songs in batches
 const scans = new Map();
 ipcMain.on('dm:scan', async (e, id) => {
@@ -197,7 +214,13 @@ function createWindow() {
   });
   win.once('ready-to-show', () => win.show());
   win.on('minimize', () => { if (!win.webContents.isDestroyed()) win.webContents.send('dm:minimized'); });
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  win.webContents.setWindowOpenHandler(({ url, frameName }) => {
+    // 1.23.1: the mini player is a small window that stays on top (the page fills it in)
+    if (frameName === 'dmpip' && (url === 'about:blank' || url === '')) {
+      return { action: 'allow', overrideBrowserWindowOptions: { width: 380, height: 170, minWidth: 300, minHeight: 140, alwaysOnTop: true, title: 'D’Orchestra',
+        autoHideMenuBar: true, backgroundColor: '#121212', maximizable: false, fullscreenable: false, icon: path.join(__dirname, 'build', 'icon.png'),
+        webPreferences: { sandbox: true, contextIsolation: true } } };
+    }
     if (/^https?:\/\/(www\.)?google\.[a-z.]+\//i.test(url)) { openBrowser(url); return { action: 'deny' }; }
     if (/^https?:/i.test(url)) shell.openExternal(url).catch(() => {});
     return { action: 'deny' };

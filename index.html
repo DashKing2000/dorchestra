@@ -7824,7 +7824,7 @@ function openEditTrack(track){ openTagEditor(track); }
 
 /* ---------------- saving tags into MP3 files (ID3v2.3 / keeps v2.4) ---------------- */
 function isMp3(t){ return /\.mp3$/i.test(t.fileName||''); }
-function canWriteFile(t){ return isMp3(t) && (!!t.blob || (NATIVE && !!t.safDoc)); }
+function canWriteFile(t){ return isMp3(t) && (!!t.blob || ((NATIVE || DESKTOP) && !!t.safDoc)); }
 async function readHead(t,n){
   if(t.blob) return new Uint8Array(await t.blob.slice(0,n).arrayBuffer());
   const r=await fetch(t.url,{headers:{Range:'bytes=0-'+(n-1)}}); return new Uint8Array(await r.arrayBuffer()).slice(0,n);
@@ -7898,10 +7898,23 @@ async function writeTagsToFiles(tracks){
   }
   for(const j of jobs.filter(j=>j.t.blob)){
     const t=j.t, ok=fileKey(t);
-    t.blob=new Blob([j.tag, t.blob.slice(j.old.len)],{type:t.blob.type||'audio/mpeg'});
-    t.fileSize=t.blob.size; t.url=URL.createObjectURL(t.blob); rekeyTrack(t,ok); idbPutTrack(t); res.ok++;
+    const nb=new Blob([j.tag, t.blob.slice(j.old.len)],{type:t.blob.type||'audio/mpeg'});
+    // 1.23.1: a song from a folder on this computer is changed on disk too (the browser asks once to allow edits)
+    const disk=await webDiskWrite(t,nb);
+    if(disk==='denied') res.perm++;
+    try{ t.blob= disk && disk.file? disk.file : new Blob([await nb.arrayBuffer()],{type:nb.type}); }catch(e){ t.blob=nb; }
+    t.fileSize=t.blob.size; t.url=URL.createObjectURL(t.blob); rekeyTrack(t,ok); idbPutTrack(t);
+    if(disk && disk.file) res.ok++; else if(t.syncRoot) { res.appOnly=(res.appOnly||0)+1; } else res.ok++;
   }
   const nj=jobs.filter(j=>!j.t.blob);
+  if(nj.length && DESKTOP){   // 1.23.1: the Windows app rewrites the song file on disk
+    for(const j of nj){
+      try{ const x=await dmDesk.writeTag(String(j.t.safDoc), bytesB64(j.tag), j.old.len);
+        if(x && x.ok){ const ok=fileKey(j.t); if(x.size>0) j.t.fileSize=x.size; rekeyTrack(j.t,ok); idbPutTrack(j.t); res.ok++; } else res.failed++;
+      }catch(e){ res.failed++; }
+    }
+    return res;
+  }
   if(nj.length){
     const ans=await new Promise(r=>{ window.__dmTagWait=r; try{ DmusicNative.writeTags(JSON.stringify(nj.map(j=>({id:j.t.id,r:String(j.t.safRoot),d:String(j.t.safDoc),t:bytesB64(j.tag)})))); }catch(e){ window.__dmTagWait=null; r({list:[],cancelled:false}); } });
     if(ans.cancelled){ res.cancelled=true; return res; }
@@ -7910,13 +7923,27 @@ async function writeTagsToFiles(tracks){
   }
   return res;
 }
+async function webDiskWrite(t,blob){
+  try{
+    if(NATIVE || DESKTOP || !t.syncRoot || !t.path) return null;
+    const root=(window.__dmTestRoots || await loadScanFolders()).find(f=>f.id===t.syncRoot); if(!root) return null;   // (__dmTestRoots: tests only)
+    let perm=await root.handle.queryPermission({mode:'readwrite'});
+    if(perm!=='granted'){ try{ perm=await root.handle.requestPermission({mode:'readwrite'}); }catch(e){} }
+    if(perm!=='granted') return 'denied';
+    let dir=root.handle; for(const seg of String(t.path).split('/').slice(1).filter(Boolean)) dir=await dir.getDirectoryHandle(seg);
+    const fh=await dir.getFileHandle(t.fileName);
+    const data=await blob.arrayBuffer();               // read everything before the file is replaced
+    const w=await fh.createWritable(); await w.write(data); await w.close();
+    return {file:await fh.getFile()};
+  }catch(e){ return null; }
+}
 /* 1.17.2 (Android): a song's file is never changed while a player has it loaded. Rewriting the tag at the start of the
    file moves every later byte, and the player, which reads the file in pieces by position, then lands seconds away (a
    jump mid-song). Such writes wait until the song isn't loaded any more (checked every 2 s, and at every song change). */
 const pendWrites=new Map();
 function trackLoadedIn(t){ return allEls().filter(el=>{ const a=el.getAttribute('src'); return !!a && a===t.url; }); }
 { const _wtf=writeTagsToFiles; writeTagsToFiles=async function(tracks){
-    if(!NATIVE) return _wtf(tracks);
+    if(!NATIVE && !DESKTOP) return _wtf(tracks);
     const now=[], later=[];
     (tracks||[]).forEach(t=>{ (trackLoadedIn(t).length? later : now).push(t); });
     later.forEach(t=>pendWrites.set(t.id,t)); if(later.length) pendSave();
@@ -7925,7 +7952,7 @@ function trackLoadedIn(t){ return allEls().filter(el=>{ const a=el.getAttribute(
   }; }
 /* the waiting list survives closing the app (by name|size); it's picked up again once the library is loaded */
 function pendSave(){ try{ localStorage.setItem('stems:pendwrites',JSON.stringify(Array.from(pendWrites.values()).map(t=>fileKey(t)))); }catch(e){} }
-setTimeout(async()=>{ try{ await libReady; const ks=JSON.parse(localStorage.getItem('stems:pendwrites')||'[]'); if(!ks.length || !NATIVE) return;
+setTimeout(async()=>{ try{ await libReady; const ks=JSON.parse(localStorage.getItem('stems:pendwrites')||'[]'); if(!ks.length || !(NATIVE || DESKTOP)) return;
   const byKey=new Map(tracksArray().map(t=>[fileKey(t),t])); ks.forEach(k=>{ const t=byKey.get(k); if(t) pendWrites.set(t.id,t); }); pendSave(); setTimeout(flushPendWrites,3000); }catch(e){} },0);
 async function flushPendWrites(){
   if(!pendWrites.size || flushPendWrites.busy) return;
@@ -7945,6 +7972,7 @@ async function flushPendWrites(){
 function reportTagWrite(r){
   if(r.cancelled){ toast('Saved in D’Orchestra only \u2014 the file was not changed'); return; }
   if(r.later && !r.ok && !r.failed){ toast('Saved. It goes into the file when this song stops playing, so the music doesn\u2019t jump.'); return; }
+  if(r.appOnly && !r.ok && !r.failed){ toast(r.perm? 'Saved in D’Orchestra. To change the file too, allow D’Orchestra to edit your music folder when the browser asks.' : 'Saved in D’Orchestra. The file on your computer couldn’t be changed.'); return; }
   if(r.ok && !r.failed) toast(r.ok===1? 'Tags saved into the file' : 'Tags saved into '+r.ok+' files');
   else if(r.failed) toast('Couldn\u2019t save into '+r.failed+' file'+(r.failed===1?'':'s')+(r.perm? ' \u2014 add the folder again to allow changes' : '')+'. The tags are saved in D’Orchestra.');
   else if(r.skipped) toast('Tags saved in D’Orchestra (only MP3 files can be changed)');
@@ -8018,7 +8046,7 @@ function renderLibraryPage(c){
       mrow('Recycle bin',state.bin.size? plural(state.bin.size,'song')+' waiting to be deleted' : 'Empty','',' id="lb-bin" data-tap="1"')+
     '</div>'+
     '<div class="set-group"><h3>Tags and lyrics</h3>'+
-      mrow('Save tag edits into the song file','MP3 files. '+(NATIVE? 'Android asks you once to allow the change.' : 'The copy stored in D’Orchestra is updated.'),switchHtml('lb-write',!!s.writeTagsToFile))+
+      mrow('Save tag edits into the song file','MP3 files: the song file on your '+(NATIVE? 'phone is changed too. Android asks you to allow the change.' : DESKTOP? 'PC is changed too.' : 'computer is changed too (the browser asks once to allow editing your music folder).'),switchHtml('lb-write',!!s.writeTagsToFile))+
       mrow('Find lyrics online','From lrclib.net, a free lyrics website. Only the title, artist, album and length are sent.',switchHtml('lb-lyon',s.lyricsOnline===true))+
       mrow('Look up lyrics when a song plays','For songs with no lyrics, a few seconds after they start (shown on Now playing; DOWNLOAD keeps them)',switchHtml('lb-lyauto',s.lyricsAuto!==false))+
       mrow('Download found lyrics automatically','Keep lyrics found online with the song straight away, so they show without internet',switchHtml('lb-lyauto2',!!s.lyricsAutoSave))+
@@ -11940,7 +11968,7 @@ function renderStatsView(c){
 
 /* ================= 8. mini player window (Windows and other computers: Chrome / Edge) ================= */
 let pipWin=null;
-function pipSupported(){ try{ return ('documentPictureInPicture' in window) && !isMobileDevice(); }catch(e){ return false; } }
+function pipSupported(){ try{ return DESKTOP || (('documentPictureInPicture' in window) && !isMobileDevice()); }catch(e){ return false; } }
 const PIP_CSS='*{box-sizing:border-box}html,body{margin:0;height:100%;background:#121212;color:#ececec;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;user-select:none}'+
   'body.light{background:#f6f6f6;color:#1c1c1c}.pp{height:100%;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:0 12px;padding:10px 12px 8px}'+
   '#pArt{grid-row:1;width:min(96px,calc(100vh - 34px));aspect-ratio:1;align-self:center;object-fit:cover;border-radius:8px;background:#232323}'+
@@ -11955,7 +11983,9 @@ const PIP_CSS='*{box-sizing:border-box}html,body{margin:0;height:100%;background
 async function openPipPlayer(){
   if(!pipSupported()){ toast('This browser can’t open a mini player window. Use Chrome or Edge.'); return; }
   if(pipWin){ try{ pipWin.focus(); }catch(e){} return; }
-  try{ pipWin=await window.documentPictureInPicture.requestWindow({width:380,height:170}); }catch(e){ pipWin=null; toast('The mini player window couldn’t open'); return; }
+  // the Windows app has no browser picture-in-picture: it opens its own small always-on-top window instead
+  if(DESKTOP){ try{ pipWin=window.open('about:blank','dmpip','popup,width=380,height=170'); }catch(e){ pipWin=null; } if(!pipWin){ toast('The mini player window couldn’t open'); return; } }
+  else { try{ pipWin=await window.documentPictureInPicture.requestWindow({width:380,height:170}); }catch(e){ pipWin=null; toast('The mini player window couldn’t open'); return; } }
   const w=pipWin, d=w.document;
   d.title='D’Orchestra';
   const st=d.createElement('style'); st.textContent=PIP_CSS; d.head.appendChild(st);
@@ -12062,7 +12092,7 @@ Object.assign(MI,{ lyrics_ic:'M14 3H5c-1.1 0-2 .9-2 2v14l3-3h5.6a5.4 5.4 0 01-.1
   fast_rewind:MI.fast_rewind||'M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z', fast_forward:MI.fast_forward||'M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z',
   subtitles:'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z',
   wifi_off:'M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z' });
-const LRC_SITE='https://lrclib.net', LRC_APP='DOrchestra 1.23.0 (music player for Android and the web)';
+const LRC_SITE='https://lrclib.net', LRC_APP='DOrchestra 1.23.1 (music player for Android and the web)';
 function lrcBase(){ return window.__dmLrcBase || LRC_SITE; }
 function lrcOn(){ return state.settings.lyricsOnline===true; }
 function hasLyrics(t){ return !!t && !!((t.lrc && t.lrc.trim()) || (t.lyrics && t.lyrics.trim())); }
@@ -12943,7 +12973,7 @@ function openSpeedPanel(anchor){
 }
 { const _cx=closeExtraPops; closeExtraPops=function(){ return closeSpeedPop() || _cx(); }; }
 window.__dm120={ lyrText, parseLrc, lyricsfileToLrc, yamlLite, lrcFind, ovhFind, lyrDownload, lyrToggle, lyCur, ly, lyricsCache:()=>lyricsCache };
-window.__dm121={lockLyricsSync:f=>{ if(f) lkLyrLast=''; lockLyricsSync(); }, tabMem:()=>tabMem, toggleRail:m=>toggleRail(m)};
+window.__dm121={lockLyricsSync:f=>{ if(f) lkLyrLast=''; lockLyricsSync(); }, tabMem:()=>tabMem, toggleRail:m=>toggleRail(m), writeTags:ids=>writeTagsToFiles(ids.map(i=>state.tracks.get(i))), ingestFiles:(f,o)=>ingestFiles(f,null,o), openPip:()=>openPipPlayer(), pip:()=>!!pipWin};
 window.__dm119={ navigate:v=>navigate(v), tracksArray:()=>tracksArray(), openAlbumEditor, albumNetMatches, albumTracklist, alMatchTracks, songFingerprint, acidMatches, tgIdentify, openAcoustidSetup, gselTracks:()=>selGroup? gselTracks() : [], gselKeys:()=>selGroup? gselKeys() : [], selGroup:()=>selGroup, folderSongs, chromaprintLoad };
 window.__dm117={openSpeedPanel,closeSpeedPop,openPcFiles,openDefaultAppHelp,openAppIconHelp,pcInstalled,cardNav,stallCheck,
   sndLog:()=>sndLog.slice(),errLog:()=>errLog.slice(),soundPath:()=>path,wantPath,fxNeeded,jumpWatch,jumps:()=>jumpN,pendWrites:()=>Array.from(pendWrites.keys()),flushPendWrites,netMatches,netNorm,netScore,openCoverFinder,closeCoverFinder,netCoverFetch,applyNetCover,openTagEditor,itOk};
