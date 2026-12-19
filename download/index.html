@@ -89,6 +89,7 @@ svg.i{width:24px;height:24px;fill:currentColor;flex:none}
 .btn.main:hover,.is-desktop .cta .win:hover{background:var(--vh);border-color:var(--vh)}
 .cta .win{order:1}.cta .pc{order:2}.is-desktop .cta .win{order:0}.is-desktop .cta .pc{order:1}
 .is-android .cta .win,.is-ios .cta .win{display:none}
+.btn.soon,.is-desktop .cta .win.soon{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.18)!important;color:var(--ink2)!important;cursor:default}
 .is-desktop .cta .and{order:3;background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.26);color:var(--ink)}
 .is-desktop .cta .and small{color:var(--ink2)}
 .is-desktop .cta .and:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
@@ -304,6 +305,7 @@ details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10
 .vt .tag{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:#fff;background:var(--v);border-radius:999px;padding:1px 9px;vertical-align:1px}
 .vt .vdl{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.26);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 .vt .vdl:hover{background:rgba(255,255,255,.08)}
+.vt .vsoon{display:inline-block;font-size:13px;color:var(--ink3);padding:8px 0}
 .vt small{display:block;margin-top:6px;font-size:13px;color:var(--ink3)}
 .vt details{margin-top:4px;font-size:12.5px;color:var(--ink3)}
 .vt details summary{cursor:pointer}
@@ -422,6 +424,28 @@ details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10
   new ResizeObserver(()=>show(cur,true)).observe(view);
   if('IntersectionObserver' in window){ new IntersectionObserver(es=>{ es[0].isIntersecting?start():stop(); }).observe(view); } else start();
   document.addEventListener('visibilitychange',()=>{ document.hidden?stop():start(); });
+
+  // Windows installers live on GitHub Releases. Ask GitHub which versions are really there, point every Windows button
+  // at a file that exists, and if none is up yet, say so instead of sending people to a "404" page.
+  (async()=>{
+    const API='https://api.github.com/repos/DashKing2000/dorchestra/releases?per_page=100';
+    let list=null;
+    try{ const r=await fetch(API,{headers:{Accept:'application/vnd.github+json'}}); if(r.ok) list=await r.json(); }catch(e){}
+    if(!Array.isArray(list)) return;              // GitHub not reachable: leave the links as they are
+    const have={};
+    list.filter(x=>!x.draft).forEach(x=>{ const a=(x.assets||[]).find(f=>/\.exe$/i.test(f.name)); if(a) have[String(x.tag_name).replace(/^v/,'')]={url:a.browser_download_url,size:a.size,pre:x.prerelease}; });
+    const vers=Object.keys(have).filter(v=>!have[v].pre).sort((a,b)=>{ const p=v=>v.split('.').map(Number); const x=p(a),y=p(b); for(let i=0;i<3;i++) if(x[i]!==y[i]) return y[i]-x[i]; return 0; });
+    const latest=vers[0];
+    document.querySelectorAll('a[data-win]').forEach(a=>{
+      if(latest){ a.href=have[latest].url; const sm=a.querySelector('small'); if(sm && /Installer/.test(sm.textContent)) sm.textContent='Installer, version '+latest+', '+Math.round(have[latest].size/1048576)+' MB'; }
+      else { a.removeAttribute('href'); a.classList.add('soon'); a.setAttribute('aria-disabled','true'); const b=a.querySelector('b'); if(b) b.textContent='Windows app: coming soon'; const sm=a.querySelector('small'); if(sm) sm.textContent='Use it in your browser meanwhile'; a.addEventListener('click',e=>{ e.preventDefault(); location.hash='pc'; }); }
+    });
+    document.querySelectorAll('#versions a.vdl[href*="releases/download"]').forEach(a=>{
+      const v=(a.getAttribute('href').match(/\/v([\d.]+)\//)||[])[1];
+      if(v && have[v]) a.href=have[v].url;
+      else { const s=document.createElement('span'); s.className='vsoon'; s.textContent='Not uploaded yet'; a.replaceWith(s); }
+    });
+  })();
 
   // a QR code of this page, so people on a computer can open it on their phone
   window.addEventListener('load',()=>{
