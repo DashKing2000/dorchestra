@@ -1,6 +1,7 @@
-# Builds the D’Orchestra Windows installer on GitHub's own Windows computers and publishes it as a Release
-# (tag v<version>, file DOrchestra-Setup.exe), which the download page links to. It runs whenever
-# desktop/package.json changes (a new version), or by hand from the Actions tab. A version already released is skipped.
+# Builds the D’Orchestra Windows installer and publishes it as a Release (tag v<version>, file DOrchestra-Setup.exe),
+# which the download page links to. Same steps as build_desktop.sh: Electron app folder for Windows, icon and name set
+# with set-exe-info.mjs, installer made with NSIS (installer.nsi). Runs when desktop/package.json changes (a new
+# version) or by hand from the Actions tab. A version already released is skipped.
 name: Windows installer
 on:
   push:
@@ -11,15 +12,14 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Which version
         id: v
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -28,24 +28,29 @@ jobs:
           if gh release view "v$V" >/dev/null 2>&1; then echo "exists=1" >> "$GITHUB_OUTPUT"; echo "v$V is already released"; fi
       - name: Copy the web app into the Windows app
         if: steps.v.outputs.exists != '1'
-        shell: bash
         run: |
           rm -rf desktop/web && mkdir -p desktop/web
-          for f in *; do case "$f" in desktop|download|README.md|sitemap.xml|robots.txt) ;; google*.html) ;; *) cp -r "$f" desktop/web/ ;; esac; done
+          for f in *; do case "$f" in desktop|download|README.md|sitemap.xml|robots.txt|google*.html) ;; *) cp -r "$f" desktop/web/ ;; esac; done
           rm -f desktop/web/sw.js desktop/web/_headers
+      - name: Install NSIS
+        if: steps.v.outputs.exists != '1'
+        run: sudo apt-get update -q && sudo apt-get install -y -q nsis
       - name: Build the installer
         if: steps.v.outputs.exists != '1'
         working-directory: desktop
         run: |
+          V="${{ steps.v.outputs.version }}"
           npm ci --no-audit --no-fund
-          npx electron-builder --win nsis --x64 --publish never -c.win.signAndEditExecutable=true
+          npx electron-builder --win dir --x64 --publish never
+          node set-exe-info.mjs dist/win-unpacked/DOrchestra.exe build/icon.ico "$V"
+          makensis -V2 -DVERSION="$V" installer.nsi
+          cp "dist/DOrchestra-Setup-$V.exe" dist/DOrchestra-Setup.exe
+          ls -la dist/*.exe
       - name: Publish the release
         if: steps.v.outputs.exists != '1'
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V="${{ steps.v.outputs.version }}"
-          cp "desktop/dist/DOrchestra-Setup-$V.exe" desktop/dist/DOrchestra-Setup.exe
           gh release create "v$V" desktop/dist/DOrchestra-Setup.exe --title "D’Orchestra $V" \
             --notes "Windows installer for D’Orchestra $V. All versions and the Android app: https://dashking2000.github.io/dorchestra/download/"
