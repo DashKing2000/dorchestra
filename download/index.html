@@ -67,7 +67,7 @@ svg.i{width:24px;height:24px;fill:currentColor;flex:none}
   <div class="wrap">
     <a class="brand" href="#"><img src="img/icon-128.webp" alt="" width="34" height="34">D’Orchestra</a>
     <nav aria-label="Sections">
-      <a href="#tour">Look inside</a><a href="#android">Android</a><a href="#pc">PC</a><a href="#faq">Questions</a>
+      <a href="#tour">Look inside</a><a href="#android">Android</a><a href="#pc">PC</a><a href="#versions">Older versions</a><a href="#faq">Questions</a>
     </nav>
     <a class="get" href="#get">Get the app</a>
   </div>
@@ -287,6 +287,38 @@ details.sum code{display:block;margin-top:8px;padding:10px 12px;border-radius:10
   <div class="wrap">
     <h2 id="moreh">And a lot more</h2>
     <div class="more" id="more"></div>
+  </div>
+</section>
+
+<style>
+#versions{border-top:1px solid var(--line)}
+#versions .lead{color:var(--ink2);margin-top:12px;max-width:66ch}
+#versions h3{margin:34px 0 12px;font-size:22px}
+.vt{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.vt table{width:100%;border-collapse:collapse;font-size:15px}
+.vt th{text-align:left;font-weight:600;color:var(--ink3);font-size:13px;padding:12px 16px;background:rgba(255,255,255,.04)}
+.vt td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.vt td:first-child{white-space:nowrap;color:var(--ink)}
+.vt td:nth-child(2){white-space:nowrap}
+.vt td:last-child{white-space:nowrap;min-width:130px}
+.vt .tag{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:#fff;background:var(--v);border-radius:999px;padding:1px 9px;vertical-align:1px}
+.vt .vdl{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.26);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.vt .vdl:hover{background:rgba(255,255,255,.08)}
+.vt small{display:block;margin-top:6px;font-size:13px;color:var(--ink3)}
+.vt details{margin-top:4px;font-size:12.5px;color:var(--ink3)}
+.vt details summary{cursor:pointer}
+.vt code{display:block;max-width:220px;margin-top:6px;overflow-wrap:anywhere;white-space:normal;font-size:11.5px}
+.warn{margin-top:22px;padding:14px 16px;border-radius:14px;background:rgba(255,64,129,.09);border:1px solid rgba(255,64,129,.3);color:var(--ink2);font-size:15px;max-width:76ch}
+.warn b{color:var(--ink)}
+@media(max-width:700px){.vt td,.vt th{padding:10px 12px}.vt td:last-child{min-width:0;white-space:normal}.vt td:nth-child(2){white-space:normal}
+  .stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-top:1px solid var(--line)}.stack td{border:0;padding:4px 14px}.stack tr:first-child{border-top:0}}
+</style>
+<section class="band" id="versions" aria-labelledby="vh">
+  <div class="wrap">
+    <h2 id="vh">Older versions</h2>
+    <p class="lead">Prefer an earlier version? Every release is kept here. The newest is at the top.</p>
+    <h3>Android</h3><div class="vt"><table class="stack"><thead><tr><th>Version</th><th>Released</th><th>What changed</th><th>File</th></tr></thead><tbody><tr><td><b>1.23.0</b> <span class="tag">Latest</span></td><td>19 December 2026</td><td>D’Orchestra’s own lock screen with queue and moving lyrics, a built-in browser, tabs that remember where you were, shrinking side tabs, music found by itself on first open.</td><td><a class="vdl" href="DOrchestra-1.23.0.apk" download>Download</a><small>1.2 MB</small><details><summary>SHA-256</summary><code>f4f9619743e82aac0f2550970e709b59b87363cb74afdcafade1a387909006b8</code></details></td></tr><tr><td><b>1.20.0</b></td><td>1 December 2026</td><td>Lyrics on Now playing over the blurred cover, lit up line by line; found online and saved for offline.</td><td><a class="vdl" href="DOrchestra-1.20.0.apk" download>Download</a><small>1.2 MB</small><details><summary>SHA-256</summary><code>24e87d759228b1fff49441d9fbc03ea71484116ab77d741f223f11ed1795a393</code></details></td></tr></tbody></table></div><h3>Windows</h3><div class="vt"><table class="stack"><thead><tr><th>Version</th><th>Released</th><th>What changed</th><th>File</th></tr></thead><tbody><tr><td><b>1.23.0</b> <span class="tag">Latest</span></td><td>19 December 2026</td><td>The first Windows app: finds every song on your PC by itself, built-in browser, Open with D’Orchestra.</td><td><a class="vdl" href="https://github.com/DashKing2000/dorchestra/releases/download/v1.23.0/DOrchestra-Setup.exe">Download</a><small>Installer</small></td></tr></tbody></table></div>
+    <p class="warn"><b>Going back to an older version on Android?</b> Android won’t install an older version over a newer one, so you first have to uninstall D’Orchestra, which also removes your library. Before that, open <b>Settings › Backup/Restore › Back up now</b>; after installing the older version, restore that file. On Windows, just run the older installer: it replaces the app and keeps your library.</p>
   </div>
 </section>
 

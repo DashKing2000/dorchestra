@@ -13,6 +13,10 @@
   Cache-Control: no-cache
 /download/index.html
   Cache-Control: no-cache
+/download/DOrchestra-1.20.0.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment
+  Cache-Control: no-cache
 /download/DOrchestra-1.23.0.apk
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment
