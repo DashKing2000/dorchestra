@@ -1,0 +1,74 @@
+{
+  "name": "dorchestra",
+  "productName": "DOrchestra",
+  "version": "1.23.0",
+  "description": "D’Orchestra music player for Windows",
+  "author": "Dking",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "45.6.2",
+    "electron-builder": "26.0.12",
+    "pe-library": "^1.0.1",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "app.dmusic.player.desktop",
+    "productName": "DOrchestra",
+    "copyright": "Dking",
+    "files": [
+      "main.js",
+      "preload.js",
+      "browser.html",
+      "browser-preload.js",
+      "web/**/*",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "executableName": "DOrchestra"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "D’Orchestra",
+      "uninstallDisplayName": "D’Orchestra",
+      "artifactName": "DOrchestra-Setup-${version}.exe",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "mp3",
+          "m4a",
+          "flac",
+          "ogg",
+          "opus",
+          "wav",
+          "aac"
+        ],
+        "name": "Audio",
+        "description": "Song",
+        "role": "Viewer"
+      }
+    ]
+  }
+}
