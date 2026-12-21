@@ -3,7 +3,7 @@
   "productName": "DOrchestra",
   "version": "1.24.1",
   "description": "D’Orchestra music player for Windows",
-  "author": "Dking",
+  "author": "Dominion AI Consult & Works",
   "license": "UNLICENSED",
   "main": "main.js",
   "private": true,
@@ -16,7 +16,7 @@
   "build": {
     "appId": "app.dmusic.player.desktop",
     "productName": "DOrchestra",
-    "copyright": "Dking",
+    "copyright": "Dominion AI Consult & Works",
     "files": [
       "main.js",
       "preload.js",

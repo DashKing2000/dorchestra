@@ -13,7 +13,7 @@ const vis = ResEdit.Resource.VersionInfo.fromEntries(res.entries);
 const vi = vis[0];
 const [a, b, c] = version.split('.').map(Number);
 const lang = vi.getAllLanguagesForStringValues()[0] || { lang: 1033, codepage: 1200 };
-vi.setStringValues(lang, { ProductName: 'D’Orchestra', FileDescription: 'D’Orchestra', CompanyName: 'Dking', LegalCopyright: 'Dking',
+vi.setStringValues(lang, { ProductName: 'D’Orchestra', FileDescription: 'D’Orchestra', CompanyName: 'Dominion AI Consult & Works', LegalCopyright: 'Dominion AI Consult & Works',
   InternalName: 'DOrchestra', OriginalFilename: 'DOrchestra.exe', FileVersion: version, ProductVersion: version });
 vi.removeStringValue(lang, 'SquirrelAwareVersion');
 vi.setFileVersion(a, b, c, 0, lang.lang); vi.setProductVersion(a, b, c, 0, lang.lang);

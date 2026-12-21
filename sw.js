@@ -1,5 +1,5 @@
 /* D’Orchestra service worker: works offline after the first visit */
-const CACHE='dmusic-202612212357';
+const CACHE='dmusic-202612220029';
 const ASSETS=['./','index.html','manifest.webmanifest','vendor/jsmediatags.min.js','vendor/lame.min.js','vendor/chromaprint.js','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png','icons/dorch-96.png','icons/dorch-192.png'];
 self.addEventListener('install',function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(ASSETS); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener('activate',function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k!==CACHE; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });

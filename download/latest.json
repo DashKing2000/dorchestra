@@ -2,13 +2,13 @@
  "android": {
   "version": "1.24.1",
   "date": "2026-12-21",
-  "notes": "Holiday decorations: Christmas, New Year, Easter, Ramadan, both Eids and Nigeria’s national days dress up the app by themselves, with an ornament on the logo, a festive opening screen, holiday colours and falling snow or confetti.",
+  "notes": "Lyrics translated into your language with romanized lines, a lock screen that fills every phone and lists the whole queue, widgets that keep up in the background, and holiday looks.",
   "url": "https://dashking2000.github.io/dorchestra/download/DOrchestra-1.24.1.apk"
  },
  "windows": {
   "version": "1.24.1",
   "date": "2026-12-21",
-  "notes": "Holiday decorations: Christmas, New Year, Easter, Ramadan, both Eids and Nigeria’s national days dress up the app by themselves, with an ornament on the logo, a festive opening screen, holiday colours and falling snow or confetti.",
+  "notes": "Lyrics translated into your language with romanized lines, and holiday looks for Christmas, Eid, Easter and Nigeria’s national days.",
   "url": "https://github.com/DashKing2000/dorchestra/releases/latest/download/DOrchestra-Setup.exe"
  },
  "page": "https://dashking2000.github.io/dorchestra/download/"
