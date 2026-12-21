@@ -90,6 +90,46 @@ ipcMain.handle('dm:writeTag', async (e, file, b64, oldLen) => {
   } catch (err) { return { ok: false, err: String(err && err.code || err) }; }
 });
 
+// ---------------------------------------------------------------- 1.24: tags for FLAC, M4A and OGG too
+// the page sends what to put in place of bytes [at, at+len) of the file; size is what the page saw the file's size to be
+ipcMain.handle('dm:writeTagAt', async (e, file, b64, at, len, size) => {
+  try {
+    file = String(file);
+    if (!/\.(mp3|flac|m4a|m4b|mp4|alac|ogg|oga|opus)$/i.test(file) || !allowed(file) || !fs.existsSync(file)) return { ok: false, err: 'refused' };
+    const data = Buffer.from(String(b64), 'base64'), old = await fs.promises.readFile(file);
+    at = Math.max(0, parseInt(at, 10) || 0); len = Math.max(0, parseInt(len, 10) || 0); size = parseInt(size, 10) || 0;
+    if (size > 0 && size !== old.length) return { ok: false, err: 'changed' };
+    if (at + len > old.length) return { ok: false, err: 'range' };
+    const out = Buffer.concat([old.subarray(0, at), data, old.subarray(at + len)]), tmp = file + '.dorchestra-tmp';
+    await fs.promises.writeFile(tmp, out);
+    let tries = 0;
+    for (;;) { try { await fs.promises.rename(tmp, file); break; } catch (err) { if (++tries > 10) { try { fs.unlinkSync(tmp); } catch (x) {} return { ok: false, err: 'busy' }; } await new Promise(r => setTimeout(r, 300)); } }
+    return { ok: true, size: out.length };
+  } catch (err) { return { ok: false, err: String(err && err.code || err) }; }
+});
+
+// ---------------------------------------------------------------- 1.24: sync with the phone over Wi-Fi (local network addresses only)
+ipcMain.handle('dm:syncRequest', async (e, method, url, body) => {
+  try {
+    const u = new URL(String(url));
+    const h = u.hostname;
+    if (u.protocol !== 'http:' || !/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(h) || u.pathname !== '/dorchestra-sync') return { status: 0, body: 'refused' };
+    const http = require('http');
+    return await new Promise(res => {
+      const data = method === 'POST' ? Buffer.from(String(body || ''), 'utf8') : null;
+      const rq = http.request({ hostname: h, port: u.port || 80, path: u.pathname + u.search, method: method === 'POST' ? 'POST' : 'GET', timeout: 15000,
+        headers: data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {} }, r => {
+        const chunks = []; let n = 0;
+        r.on('data', c => { n += c.length; if (n > 60 * 1024 * 1024) { rq.destroy(); res({ status: 0, body: 'too big' }); } else chunks.push(c); });
+        r.on('end', () => res({ status: r.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
+      });
+      rq.on('timeout', () => { rq.destroy(); res({ status: 0, body: 'timeout' }); });
+      rq.on('error', err => res({ status: 0, body: String(err && err.code || err) }));
+      if (data) rq.write(data); rq.end();
+    });
+  } catch (err) { return { status: 0, body: String(err) }; }
+});
+
 // ---------------------------------------------------------------- scanning: walk the drives, report songs in batches
 const scans = new Map();
 ipcMain.on('dm:scan', async (e, id) => {

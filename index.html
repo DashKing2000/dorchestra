@@ -1793,6 +1793,36 @@ body.nav-rail.np-wide .np-stage{ --cov:min(calc(100vh - var(--navh) - 32px - env
 @supports (height:100dvh){ body.nav-rail.np-wide .np-stage{ --cov:min(calc(100dvh - var(--navh) - 32px - env(safe-area-inset-top,0px)), calc((100vw - var(--railw)) * 0.46)); } }
 /* Windows: double-clicking a song shouldn't highlight its text */
 .track-row.mrow .track-main{ -webkit-user-select:none; user-select:none; }
+
+
+/* 1.24: updates, feedback, sync, about */
+.upd-body,.fb-body{ padding:4px 24px 6px; color:var(--fg2); font-size:14.5px; line-height:1.5; }
+.upd-now{ color:var(--fg3,#9e9e9e); font-size:13.5px; }
+.upd-notes{ margin:12px 0; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.06); color:var(--fg); white-space:pre-line; max-height:38vh; overflow:auto; }
+.upd-how{ font-size:13.5px; }
+.dlg-btns button.pri{ color:var(--accent-text); }
+.dlg-btns{ gap:10px; flex-wrap:wrap; }
+.fb-body label{ display:block; color:var(--fg); margin-bottom:8px; }
+.fb-body textarea{ width:100%; box-sizing:border-box; min-height:110px; resize:vertical; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.05); color:var(--fg); font:inherit; padding:10px 12px; }
+.fb-body textarea:focus{ outline:none; border-color:var(--accent); }
+.fb-body .fb-chk{ display:flex; gap:10px; align-items:flex-start; margin:12px 0 6px; font-size:13.5px; color:var(--fg2); }
+.fb-body .fb-chk input{ accent-color:var(--accent); margin-top:3px; }
+.fb-note{ font-size:12.5px; color:var(--fg3,#9e9e9e); }
+.about-ver{ display:flex; gap:16px; align-items:center; padding:14px 20px; }
+.about-ver img{ width:56px; height:56px; border-radius:14px; }
+.about-ver b{ display:block; font-size:17px; color:var(--fg); }
+.about-ver span{ font-size:13.5px; color:var(--fg2); }
+.sync-card{ margin:6px 16px 14px; padding:16px; border-radius:16px; background:rgba(255,255,255,.05); }
+.sync-lbl{ color:var(--fg2); font-size:14px; margin-bottom:12px; line-height:1.45; }
+.sync-big{ display:flex; justify-content:space-between; align-items:baseline; padding:10px 0; border-top:1px solid rgba(255,255,255,.08); }
+.sync-big span{ color:var(--fg2); font-size:13.5px; }
+.sync-big b{ font-size:24px; letter-spacing:.04em; color:var(--accent-text); font-variant-numeric:tabular-nums; }
+.sync-card .desc{ color:var(--fg3,#9e9e9e); font-size:12.5px; margin-top:8px; }
+.sync-in{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.sync-in input{ flex:1 1 180px; min-width:0; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.05); color:var(--fg); font:inherit; padding:10px 12px; }
+.sync-in input#syncPin{ flex:0 1 110px; letter-spacing:.2em; }
+.pri-btn{ display:inline-flex; align-items:center; gap:8px; border:none; border-radius:22px; padding:10px 20px; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+.pri-btn:disabled{ opacity:.5; }
 /*THEMEGEN-START*/
 /* light */
 html[data-theme="light"] .wave-shade{background:rgba(250,250,250,0.55)}
@@ -2263,6 +2293,15 @@ html[data-theme="light"] .mixcard small{color:#656565}
 html[data-theme="light"] .rec-tag{background:var(--accent-soft,rgba(20,20,20,0.12))}
 html[data-theme="light"] body.nav-rail .bottomnav{border-right:1px solid rgba(20,20,20,0.06)}
 html[data-theme="light"] body.nav-rail:not(.no-tab-labels) .bottomnav .nav-item.active{background:var(--accent-soft,rgba(20,20,20,0.12))}
+html[data-theme="light"] .upd-now{color:var(--fg3,#616161)}
+html[data-theme="light"] .upd-notes{background:rgba(20,20,20,.06)}
+html[data-theme="light"] .fb-body textarea{border:1px solid rgba(20,20,20,.18);background:rgba(20,20,20,.05)}
+html[data-theme="light"] .fb-note{color:var(--fg3,#616161)}
+html[data-theme="light"] .sync-card{background:rgba(20,20,20,.05)}
+html[data-theme="light"] .sync-big{border-top:1px solid rgba(20,20,20,.08)}
+html[data-theme="light"] .sync-card .desc{color:var(--fg3,#616161)}
+html[data-theme="light"] .sync-in input{border:1px solid rgba(20,20,20,.18);background:rgba(20,20,20,.05)}
+html[data-theme="light"] .pri-btn{color:#141414}
 /* dark */
 html[data-theme="dark"] .wave-shade{background:rgba(18,18,18,0.55)}
 html[data-theme="dark"] .dropzone{background:rgba(18,18,18,0.75)}
@@ -2880,6 +2919,15 @@ html[data-theme="sepia"] .mixcard small{color:#664f37}
 html[data-theme="sepia"] .rec-tag{background:var(--accent-soft,rgba(20,16,11,0.12))}
 html[data-theme="sepia"] body.nav-rail .bottomnav{border-right:1px solid rgba(20,16,11,0.06)}
 html[data-theme="sepia"] body.nav-rail:not(.no-tab-labels) .bottomnav .nav-item.active{background:var(--accent-soft,rgba(20,16,11,0.12))}
+html[data-theme="sepia"] .upd-now{color:var(--fg3,#624c35)}
+html[data-theme="sepia"] .upd-notes{background:rgba(20,16,11,.06)}
+html[data-theme="sepia"] .fb-body textarea{border:1px solid rgba(20,16,11,.18);background:rgba(20,16,11,.05)}
+html[data-theme="sepia"] .fb-note{color:var(--fg3,#624c35)}
+html[data-theme="sepia"] .sync-card{background:rgba(20,16,11,.05)}
+html[data-theme="sepia"] .sync-big{border-top:1px solid rgba(20,16,11,.08)}
+html[data-theme="sepia"] .sync-card .desc{color:var(--fg3,#624c35)}
+html[data-theme="sepia"] .sync-in input{border:1px solid rgba(20,16,11,.18);background:rgba(20,16,11,.05)}
+html[data-theme="sepia"] .pri-btn{color:#14100b}
 /* midnight */
 html[data-theme="midnight"] .wave-shade{background:rgba(14,20,34,0.55)}
 html[data-theme="midnight"] .dropzone{background:rgba(14,20,34,0.75)}
@@ -3242,6 +3290,9 @@ html[data-theme="midnight"] .atile .cap.unk{color:#8a94aa}
 html[data-theme="midnight"] .pl-art.card{box-shadow:0 4px 14px rgba(14,20,34,0.35)}
 html[data-theme="midnight"] .mixcard .mc-l{color:#eef1f6}
 html[data-theme="midnight"] .mixcard small{color:#8a94aa}
+html[data-theme="midnight"] .upd-now{color:var(--fg3,#8e98ae)}
+html[data-theme="midnight"] .fb-note{color:var(--fg3,#8e98ae)}
+html[data-theme="midnight"] .sync-card .desc{color:var(--fg3,#8e98ae)}
 /*THEMEGEN-END*/
 </style>
 </head>
@@ -5978,6 +6029,9 @@ function emptyState(glyph,title,desc){
 
 /* ================= D’Orchestra: Musicolet-style UI ================= */
 const MI={
+  system_update:'M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14zm-1-6h-3V8h-2v5H8l4 4 4-4z',
+  feedback:'M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z',
+  sync:'M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z',
   queue_music:'M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z',
   play_circle:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z',
   folder:'M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
@@ -6563,6 +6617,10 @@ function openHelpDialog(){
   $('#hlpKeys').addEventListener('click',()=>{ closeModal(); openShortcutsHelp(); });
   { const b=document.createElement('button'); b.id='hlpTour'; b.textContent='Welcome tour'; const k=$('#hlpKeys'); if(k && k.parentNode){ k.parentNode.insertBefore(b,k); b.className=k.className; } b.addEventListener('click',restartTour); }
   $('#hlpDiag').addEventListener('click',()=>{ closeModal(); openDiagnostics(); });
+  { const k=$('#hlpKeys'); if(k && k.parentNode){ [['hlpFb','Send feedback',()=>openFeedback()],['hlpUpd','Check for updates',()=>checkUpdates(true)],['hlpPriv','Privacy policy',()=>openUrlOut(SITE_URL+'/download/privacy.html')]].forEach(([id,label,fn])=>{
+      if(id==='hlpUpd' && !updPlatform()) return;
+      const b=document.createElement('button'); b.id=id; b.className=k.className; b.textContent=label; k.parentNode.insertBefore(b,k);
+      b.addEventListener('click',()=>{ closeModal(); fn(); }); }); } }
 }
 function closeApp(){
   try{ pausePlay(); }catch(e){}
@@ -7822,9 +7880,9 @@ function openTagEditor(track){
 }
 function openEditTrack(track){ openTagEditor(track); }
 
-/* ---------------- saving tags into MP3 files (ID3v2.3 / keeps v2.4) ---------------- */
+/* ---------------- saving tags into MP3 files (ID3v2.3 / keeps v2.4); FLAC, M4A and OGG since 1.24 ---------------- */
 function isMp3(t){ return /\.mp3$/i.test(t.fileName||''); }
-function canWriteFile(t){ return isMp3(t) && (!!t.blob || ((NATIVE || DESKTOP) && !!t.safDoc)); }
+function canWriteFile(t){ return !!tagFormat(t) && (!!t.blob || ((NATIVE || DESKTOP) && !!t.safDoc)); }
 async function readHead(t,n){
   if(t.blob) return new Uint8Array(await t.blob.slice(0,n).arrayBuffer());
   const r=await fetch(t.url,{headers:{Range:'bytes=0-'+(n-1)}}); return new Uint8Array(await r.arrayBuffer()).slice(0,n);
@@ -7887,6 +7945,254 @@ async function buildId3(t,old){
   let o=10; parts.forEach(p=>{ out.set(p,o); o+=p.length; });
   return out;
 }
+/* ---------------- 1.24: saving tags into FLAC, M4A (AAC/ALAC) and OGG (Vorbis/Opus) files too ----------------
+   Every write is one splice: bytes [o, o+n) of the file are replaced by new bytes (the ID3 tag at the start of an MP3,
+   FLAC's metadata blocks, an MP4's moov box, or Ogg's header pages; very rarely the whole Ogg file). */
+function tagFormat(t){ const m=/\.([a-z0-9]+)$/i.exec(t.fileName||''); const e=m? m[1].toLowerCase() : '';
+  return e==='mp3'? 'mp3' : e==='flac'? 'flac' : (e==='m4a'||e==='m4b'||e==='mp4'||e==='alac')? 'm4a' : (e==='ogg'||e==='oga'||e==='opus')? 'ogg' : ''; }
+async function readRange(t,start,end){   // [start, end)
+  if(end<=start) return new Uint8Array(0);
+  if(t.blob) return new Uint8Array(await t.blob.slice(start,end).arrayBuffer());
+  const r=await fetch(t.url,{headers:{Range:'bytes='+start+'-'+(end-1)}}); const b=new Uint8Array(await r.arrayBuffer());
+  if(r.status===200 && start>0) return b.slice(start,end);   // server ignored the range
+  return b.slice(0,end-start);
+}
+async function fileTotal(t){
+  if(t.blob) return t.blob.size;
+  try{ const r=await fetch(t.url,{headers:{Range:'bytes=0-0'}}); const cr=r.headers.get('Content-Range')||''; const m=/\/(\d+)\s*$/.exec(cr); try{ await r.arrayBuffer(); }catch(e){}
+    if(m) return +m[1]; const cl=+r.headers.get('Content-Length'); if(r.status===200 && cl>0) return cl; }catch(e){}
+  return t.fileSize||0;
+}
+const u8cat=parts=>{ const n=parts.reduce((a,p)=>a+p.length,0), o=new Uint8Array(n); let i=0; parts.forEach(p=>{ o.set(p,i); i+=p.length; }); return o; };
+const utf8=s=>new TextEncoder().encode(String(s));
+const le32=n=>Uint8Array.of(n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255);
+const be32b=n=>Uint8Array.of((n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255);
+const rdle32=(b,o)=>(b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0;
+async function tagPicture(t){
+  if(!t.picUrl) return null;
+  let pic=dataUrlBytes(t.picUrl);
+  if(!pic){ try{ const r=await fetch(t.picUrl); pic={mime:r.headers.get('content-type')||'image/jpeg',bytes:new Uint8Array(await r.arrayBuffer())}; }catch(e){} }
+  if(!pic || !pic.bytes.length) return null;
+  if(pic.bytes[0]===0x89 && pic.bytes[1]===0x50) pic.mime='image/png'; else if(pic.bytes[0]===0xFF && pic.bytes[1]===0xD8) pic.mime='image/jpeg';
+  return pic;
+}
+/* the fields D'Orchestra manages, as Vorbis comments (FLAC and Ogg share them) */
+const VC_MANAGED=new Set(['TITLE','ARTIST','ALBUM','ALBUMARTIST','ALBUM ARTIST','COMPOSER','GENRE','LYRICIST','TRACKNUMBER','DISCNUMBER','DATE','YEAR','COMMENT','LYRICS','UNSYNCEDLYRICS','RATING']);
+function vcFields(t){
+  const un=(v,re)=> v && !re.test(v)? v : '', f=[];
+  const add=(k,v)=>{ if(v!=null && String(v).trim()!=='') f.push(k+'='+String(v).trim()); };
+  add('TITLE',t.title); add('ARTIST',un(t.artist,/^unknown artist$/i)); add('ALBUM',un(t.album,/^unknown album$/i)); add('ALBUMARTIST',t.albumArtist);
+  add('COMPOSER',t.composer); add('GENRE',un(t.genre,/^unknown genre$/i)); add('LYRICIST',t.lyricist);
+  if(t.trackNum) add('TRACKNUMBER',t.trackNum); if(t.disc) add('DISCNUMBER',t.disc); if(t.year) add('DATE',String(t.year).slice(0,4));
+  add('COMMENT',t.comment);
+  const ly=(t.lrc && t.lrc.trim())? t.lrc : t.lyrics; if(ly && String(ly).trim()) f.push('LYRICS='+String(ly));
+  const rt=ratingOf(t); if(rt) f.push('RATING='+rt);
+  return f;
+}
+function vcParse(b,o){   // vendor + comments (little-endian lengths) starting at o
+  const vl=rdle32(b,o); const vendor=b.slice(o+4,o+4+vl); let p=o+4+vl; const n=rdle32(b,p); p+=4; const list=[];
+  for(let i=0;i<n && p+4<=b.length;i++){ const l=rdle32(b,p); p+=4; if(p+l>b.length) break; list.push(new TextDecoder().decode(b.subarray(p,p+l))); p+=l; }
+  return {vendor,list,end:p};
+}
+function vcBuild(vendor,fields){ const parts=[le32(vendor.length),vendor,le32(fields.length)]; fields.forEach(s=>{ const u=utf8(s); parts.push(le32(u.length),u); }); return u8cat(parts); }
+function flacPicture(pic){ const m=utf8(pic.mime); return u8cat([be32b(3),be32b(m.length),m,be32b(0),be32b(0),be32b(0),be32b(0),be32b(0),be32b(pic.bytes.length),pic.bytes]); }
+function vcMerge(old,t,pic){
+  const keep=old.filter(s=>{ const k=s.split('=')[0].toUpperCase(); if(VC_MANAGED.has(k)) return false; if(k==='METADATA_BLOCK_PICTURE' && pic) return false; return true; });
+  return vcFields(t).concat(keep);
+}
+
+/* FLAC: "fLaC" + metadata blocks; the new blocks replace the old ones (audio frames don't move relative to each other) */
+async function flacSplice(t){
+  const h=await readRange(t,0,4); if(String.fromCharCode(...h)!=='fLaC') return null;
+  let p=4; const blocks=[];
+  for(let guard=0;guard<512;guard++){
+    const bh=await readRange(t,p,p+4); if(bh.length<4) return null;
+    const last=!!(bh[0]&0x80), type=bh[0]&0x7f, len=(bh[1]<<16)|(bh[2]<<8)|bh[3];
+    blocks.push({type,start:p,len}); p+=4+len; if(last) break;
+  }
+  const metaEnd=p, all=await readRange(t,4,metaEnd);
+  const body=b=>all.subarray(b.start+4-4,b.start+4-4+b.len);   // all starts at file offset 4
+  const pic=await tagPicture(t);
+  let vendor=utf8('D’Orchestra'), oldC=[];
+  const out=[];
+  blocks.forEach(b=>{
+    const d=body(b);
+    if(b.type===4){ try{ const v=vcParse(d,0); vendor=v.vendor; oldC=oldC.concat(v.list); }catch(e){} return; }
+    if(b.type===1) return;                  // old padding: new padding is added
+    if(b.type===6 && pic) return;           // old pictures go when there's a new cover
+    out.push({type:b.type,data:d});
+  });
+  const si=out.findIndex(b=>b.type===0); if(si!==0) return null;   // STREAMINFO must come first
+  out.splice(1,0,{type:4,data:vcBuild(vendor,vcMerge(oldC,t,pic))});
+  if(pic) out.push({type:6,data:flacPicture(pic)});
+  out.push({type:1,data:new Uint8Array(2048)});
+  const parts=[utf8('fLaC')];
+  out.forEach((b,i)=>{ const L=b.data.length; if(L>0xFFFFFF) return; parts.push(Uint8Array.of((i===out.length-1?0x80:0)|b.type,(L>>16)&255,(L>>8)&255,L&255),b.data); });
+  return {o:0,n:metaEnd,bytes:u8cat(parts)};
+}
+
+/* Ogg Vorbis / Opus: the comment packet is rebuilt and laid out on the same number of header pages (padded) when it fits;
+   otherwise later pages are renumbered and their checksums redone (the whole file is rewritten). */
+const OGG_CRC=(()=>{ const T=new Uint32Array(256); for(let i=0;i<256;i++){ let r=i<<24; for(let k=0;k<8;k++) r=(r&0x80000000)? ((r<<1)^0x04c11db7)>>>0 : (r<<1)>>>0; T[i]=r>>>0; } return T; })();
+function oggCrc(b){ let c=0; for(let i=0;i<b.length;i++) c=((c<<8)^OGG_CRC[((c>>>24)^b[i])&255])>>>0; return c>>>0; }
+function oggPages(b,from,maxPages){
+  const pages=[]; let p=from;
+  while(p+27<=b.length && pages.length<maxPages){
+    if(b[p]!==79||b[p+1]!==103||b[p+2]!==103||b[p+3]!==83) break;
+    const ns=b[p+26]; if(p+27+ns>b.length) break; const segs=b.subarray(p+27,p+27+ns); let L=0; for(const s of segs) L+=s;
+    const end=p+27+ns+L; if(end>b.length) break;
+    pages.push({start:p,end,type:b[p+5],serial:(b[p+14]|(b[p+15]<<8)|(b[p+16]<<16)|(b[p+17]<<24))>>>0,seq:rdle32(b,p+18),segs:Array.from(segs),data:b.subarray(p+27+ns,end)});
+    p=end;
+  }
+  return pages;
+}
+function oggMakePage(type,granuleNeg,serial,seq,segs,data){
+  const h=new Uint8Array(27+segs.length); h.set([79,103,103,83,0,type],0);
+  for(let i=0;i<8;i++) h[6+i]=granuleNeg? 255 : 0;
+  h.set(le32(serial),14); h.set(le32(seq),18); h[26]=segs.length; h.set(segs,27);
+  const pg=u8cat([h,data]); pg.set(le32(oggCrc(pg)),22); return pg;
+}
+function oggLayout(packets,serial,firstSeq){
+  const segs=[], owners=[];   // each lacing value and whether it ends its packet
+  packets.forEach(pk=>{ let L=pk.length; while(L>=255){ segs.push(255); owners.push(false); L-=255; } segs.push(L); owners.push(true); });
+  const data=u8cat(packets), pages=[]; let si=0, di=0, cont=false, seq=firstSeq;
+  while(si<segs.length){
+    const n=Math.min(255,segs.length-si), sg=segs.slice(si,si+n); let L=0; sg.forEach(x=>L+=x);
+    const endsPacket=owners.slice(si,si+n).some(Boolean);
+    pages.push(oggMakePage(cont?1:0,!endsPacket,serial,seq++,sg,data.subarray(di,di+L)));
+    cont=!owners[si+n-1]; si+=n; di+=L;
+  }
+  return pages;
+}
+async function oggSplice(t){
+  const total=await fileTotal(t); if(!total) return null;
+  let head=await readRange(t,0,Math.min(total,256*1024));
+  let pages=oggPages(head,0,400);
+  if(!pages.length || !(pages[0].type&2)) return null;
+  const serial=pages[0].serial, first=pages[0].data;
+  const isOpus=String.fromCharCode(...first.subarray(0,8))==='OpusHead', isVorbis=first[0]===1 && String.fromCharCode(...first.subarray(1,7))==='vorbis';
+  if(!isOpus && !isVorbis) return null;
+  const need=isOpus? 1 : 2;   // header packets after the first page: OpusTags, or Vorbis comment + setup
+  const collect=()=>{ const pk=[]; let cur=[], k=0;
+    for(let i=1;i<pages.length;i++){ const pg=pages[i]; if(pg.serial!==serial) return null; let off=0;
+      for(let s=0;s<pg.segs.length;s++){ const L=pg.segs[s]; cur.push(pg.data.subarray(off,off+L)); off+=L; if(L<255){ pk.push(u8cat(cur)); cur=[]; if(pk.length===need){ k=i; return {pk,k,lastPageDone:s===pg.segs.length-1}; } } } }
+    return null; };
+  let got=collect();
+  if(!got && total>head.length){ head=await readRange(t,0,Math.min(total,24*1024*1024)); pages=oggPages(head,0,100000); got=collect(); }
+  if(!got || !got.lastPageDone) return null;
+  const cpk=got.pk[0];
+  let v; try{ v=isOpus? vcParse(cpk,8) : vcParse(cpk,7); }catch(e){ return null; }
+  const pic=await tagPicture(t);
+  const fields=vcMerge(v.list,t,pic);
+  if(pic){ fields.push('METADATA_BLOCK_PICTURE='+bytesB64(flacPicture(pic))); }
+  const body=vcBuild(v.vendor,fields);
+  let comment=isOpus? u8cat([utf8('OpusTags'),body]) : u8cat([Uint8Array.of(3),utf8('vorbis'),body,Uint8Array.of(1)]);
+  const rest=got.pk.slice(1), k=got.k;
+  const segCount=pk=>Math.floor(pk.length/255)+1;
+  let S=segCount(comment)+rest.reduce((a,p)=>a+segCount(p),0);
+  if(Math.ceil(S/255)<k){   // pad so the header takes exactly the old number of pages: nothing after it moves or needs renumbering
+    const want=(k-1)*255+1-S, pad=new Uint8Array(want*255);
+    comment=u8cat([comment,pad]);
+  }
+  const newPages=oggLayout([comment].concat(rest),serial,1);
+  const hStart=pages[1].start, hEnd=pages[k].end;
+  if(newPages.length===k) return {o:hStart,n:hEnd-hStart,bytes:u8cat(newPages),s:total};
+  // more pages than before: renumber every later page of this stream
+  if(total>60*1024*1024) return null;
+  const all= head.length>=total? head : await readRange(t,0,total);
+  const later=oggPages(all,hEnd,1e7), delta=newPages.length-k, parts=[all.subarray(0,hStart)].concat(newPages);
+  let p=hEnd;
+  later.forEach(pg=>{ const raw=all.slice(pg.start,pg.end); if(pg.serial===serial){ raw.set(le32(pg.seq+delta),18); raw.set([0,0,0,0],22); raw.set(le32(oggCrc(raw)),22); } parts.push(raw); p=pg.end; });
+  if(p<total) parts.push(all.subarray(p));
+  return {o:0,n:total,bytes:u8cat(parts),s:total};
+}
+
+/* M4A / MP4: the iTunes-style tags live in moov › udta › meta › ilst. The moov box is rebuilt; when it sits before the
+   audio (mdat), every chunk offset in stco/co64 is moved by the change in size. */
+function mp4Boxes(b,from,to){ const out=[]; let p=from; while(p+8<=to){ let sz=be4(b,p); const type=String.fromCharCode(b[p+4],b[p+5],b[p+6],b[p+7]); let hl=8;
+  if(sz===1){ if(p+16>to) break; sz=be4(b,p+8)*4294967296+be4(b,p+12); hl=16; } else if(sz===0) sz=to-p;
+  if(sz<hl || p+sz>to) break; out.push({type,start:p,size:sz,hl}); p+=sz; } return out; }
+function mp4Box(type,...parts){ const body=u8cat(parts); return u8cat([be32b(body.length+8),Uint8Array.from(type,c=>c.charCodeAt(0)&255),body]); }   // box names are Latin-1 (© is one byte)
+function mp4Data(kind,payload){ return mp4Box('data',be32b(kind),be32b(0),payload); }
+const ILST_MANAGED=new Set(['©nam','©ART','©alb','aART','©wrt','©gen','gnre','©day','©lyr','©cmt','trkn','disk']);
+async function mp4Ilst(t,oldItems){
+  const un=(v,re)=> v && !re.test(v)? v : '', it=[];
+  const txt=(k,v)=>{ if(v!=null && String(v).trim()!=='') it.push(mp4Box(k,mp4Data(1,utf8(String(v).trim())))); };
+  txt('©nam',t.title); txt('©ART',un(t.artist,/^unknown artist$/i)); txt('©alb',un(t.album,/^unknown album$/i)); txt('aART',t.albumArtist);
+  txt('©wrt',t.composer); txt('©gen',un(t.genre,/^unknown genre$/i)); if(t.year) txt('©day',String(t.year).slice(0,4)); txt('©cmt',t.comment);
+  const ly=(t.lrc && t.lrc.trim())? t.lrc : t.lyrics; if(ly && String(ly).trim()) it.push(mp4Box('©lyr',mp4Data(1,utf8(String(ly)))));
+  const num=v=>{ const m=String(v||'').match(/^(\d+)(?:\s*\/\s*(\d+))?/); return m? [+m[1]&65535,+(m[2]||0)&65535] : null; };
+  const tn=num(t.trackNum); if(tn) it.push(mp4Box('trkn',mp4Data(0,Uint8Array.of(0,0,tn[0]>>8,tn[0]&255,tn[1]>>8,tn[1]&255,0,0))));
+  const dn=num(t.disc); if(dn) it.push(mp4Box('disk',mp4Data(0,Uint8Array.of(0,0,dn[0]>>8,dn[0]&255,dn[1]>>8,dn[1]&255))));
+  const pic=await tagPicture(t);
+  if(pic) it.push(mp4Box('covr',mp4Data(pic.mime==='image/png'?14:13,pic.bytes)));
+  oldItems.forEach(o=>{ if(ILST_MANAGED.has(o.type) || (o.type==='covr' && pic)) return; it.push(o.raw); });
+  return mp4Box('ilst',...it);
+}
+function mp4ShiftOffsets(moov,delta){   // moov: whole box bytes (copied); shifts stco/co64 entries in place
+  const walk=(from,to)=>{ mp4Boxes(moov,from,to).forEach(b=>{
+    const c=b.start+b.hl;
+    if(b.type==='trak'||b.type==='mdia'||b.type==='minf'||b.type==='stbl') walk(c,b.start+b.size);
+    else if(b.type==='stco'){ const n=be4(moov,c+4); for(let i=0;i<n;i++){ const o=c+8+i*4; moov.set(be32b(be4(moov,o)+delta),o); } }
+    else if(b.type==='co64'){ const n=be4(moov,c+4); for(let i=0;i<n;i++){ const o=c+8+i*8; const v=be4(moov,o)*4294967296+be4(moov,o+4)+delta; moov.set(be32b(Math.floor(v/4294967296)),o); moov.set(be32b(v>>>0),o+4); } }
+  }); };
+  walk(8,moov.length);
+}
+async function m4aSplice(t){
+  const total=await fileTotal(t); if(!total) return null;
+  // walk the top-level boxes by reading only their headers
+  const top=[]; let p=0;
+  for(let g=0;g<64 && p+8<=total;g++){ const h=await readRange(t,p,Math.min(total,p+16)); let sz=be4(h,0); const type=String.fromCharCode(h[4],h[5],h[6],h[7]); let hl=8;
+    if(sz===1){ sz=be4(h,8)*4294967296+be4(h,12); hl=16; } else if(sz===0) sz=total-p;
+    if(sz<hl || p+sz>total) return null; top.push({type,start:p,size:sz,hl}); p+=sz; }
+  if(!top.length || top[0].type!=='ftyp') return null;
+  if(top.some(b=>b.type==='moof')) return null;                // fragmented MP4: not handled
+  const mv=top.find(b=>b.type==='moov'), md=top.find(b=>b.type==='mdat'); if(!mv || !md || mv.hl!==8 || mv.size>32*1024*1024) return null;
+  const moov=await readRange(t,mv.start,mv.start+mv.size);
+  const kids=mp4Boxes(moov,8,moov.length), raw=b=>moov.slice(b.start,b.start+b.size);
+  const ud=kids.find(b=>b.type==='udta');
+  let udKids=ud? mp4Boxes(moov,ud.start+8,ud.start+ud.size) : [];
+  const me=udKids.find(b=>b.type==='meta');
+  let oldItems=[], meParts=null;
+  if(me){
+    const mc=me.start+12, meKids=mp4Boxes(moov,mc,me.start+me.size);   // meta is a full box (4 bytes version/flags)
+    const il=meKids.find(b=>b.type==='ilst');
+    if(il) oldItems=mp4Boxes(moov,il.start+8,il.start+il.size).map(b=>({type:b.type,raw:raw(b)}));
+    meParts={head:moov.slice(me.start+8,me.start+12),kids:meKids};
+  }
+  const ilst=await mp4Ilst(t,oldItems);
+  let meta;
+  if(meParts){ const parts=[meParts.head]; let put=false; meParts.kids.forEach(b=>{ if(b.type==='ilst'){ parts.push(ilst); put=true; } else if(b.type!=='free') parts.push(raw(b)); }); if(!put) parts.push(ilst); meta=mp4Box('meta',...parts); }
+  else { const hdlr=mp4Box('hdlr',Uint8Array.of(0,0,0,0, 0,0,0,0),utf8('mdir'),utf8('appl'),new Uint8Array(8),Uint8Array.of(0)); meta=mp4Box('meta',Uint8Array.of(0,0,0,0),hdlr,ilst); }
+  const udta=mp4Box('udta',...(udKids.filter(b=>b.type!=='meta').map(raw)),meta);
+  const free=mp4Box('free',new Uint8Array(1024));   // room for next time
+  const parts=[]; let putU=false;
+  kids.forEach(b=>{ if(b.type==='udta'){ parts.push(udta); putU=true; } else parts.push(raw(b)); });
+  if(!putU) parts.push(udta);
+  let nm=mp4Box('moov',...parts);
+  // when moov comes before the audio, absorb the change into a 'free' box right after it if there is room
+  let o=mv.start, n=mv.size;
+  const after=top[top.indexOf(mv)+1];
+  if(mv.start<md.start){
+    let delta=nm.length-mv.size, tail;
+    if(after && (after.type==='free'||after.type==='skip') && after.hl===8 && after.size-delta>=8){
+      n=mv.size+after.size; const fill=after.size-delta; tail=u8cat([be32b(fill),utf8('free'),new Uint8Array(fill-8)]); delta=0;
+    } else { tail=free; delta+=free.length; }
+    if(delta) mp4ShiftOffsets(nm,delta);
+    nm=u8cat([nm,tail]);
+  }
+  return {o,n,bytes:nm,s:total};
+}
+/* one entry point: what to splice into this song's file, or null if it can't be done */
+async function buildTagSplice(t){
+  const f=tagFormat(t);
+  if(f==='mp3'){ const old=await readOldId3(t); return {o:0,n:old.len,bytes:await buildId3(t,old),mp3:true}; }
+  if(f==='flac') return flacSplice(t);
+  if(f==='ogg') return oggSplice(t);
+  if(f==='m4a') return m4aSplice(t);
+  return null;
+}
+
 function bytesB64(u8){ let bin=''; for(let i=0;i<u8.length;i+=8000) bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8000)); return btoa(bin); }
 /* writes the current tags of these songs into their files; resolves {ok, failed, skipped, cancelled} */
 async function writeTagsToFiles(tracks){
@@ -7894,11 +8200,11 @@ async function writeTagsToFiles(tracks){
   const jobs=[];
   for(const t of tracks){
     if(!canWriteFile(t)){ res.skipped++; continue; }
-    try{ const old=await readOldId3(t); jobs.push({t,old,tag:await buildId3(t,old)}); }catch(e){ res.failed++; }
+    try{ const sp=await buildTagSplice(t); if(!sp){ res.skipped++; res.odd=(res.odd||0)+1; continue; } jobs.push({t,sp,tag:sp.bytes}); }catch(e){ res.failed++; }
   }
   for(const j of jobs.filter(j=>j.t.blob)){
     const t=j.t, ok=fileKey(t);
-    const nb=new Blob([j.tag, t.blob.slice(j.old.len)],{type:t.blob.type||'audio/mpeg'});
+    const nb=new Blob([t.blob.slice(0,j.sp.o), j.tag, t.blob.slice(j.sp.o+j.sp.n)],{type:t.blob.type||'audio/mpeg'});
     // 1.23.1: a song from a folder on this computer is changed on disk too (the browser asks once to allow edits)
     const disk=await webDiskWrite(t,nb);
     if(disk==='denied') res.perm++;
@@ -7909,14 +8215,14 @@ async function writeTagsToFiles(tracks){
   const nj=jobs.filter(j=>!j.t.blob);
   if(nj.length && DESKTOP){   // 1.23.1: the Windows app rewrites the song file on disk
     for(const j of nj){
-      try{ const x=await dmDesk.writeTag(String(j.t.safDoc), bytesB64(j.tag), j.old.len);
+      try{ const x= dmDesk.writeTagAt? await dmDesk.writeTagAt(String(j.t.safDoc), bytesB64(j.tag), j.sp.o, j.sp.n, j.sp.s||0) : (j.sp.mp3? await dmDesk.writeTag(String(j.t.safDoc), bytesB64(j.tag), j.sp.n) : {ok:false});
         if(x && x.ok){ const ok=fileKey(j.t); if(x.size>0) j.t.fileSize=x.size; rekeyTrack(j.t,ok); idbPutTrack(j.t); res.ok++; } else res.failed++;
       }catch(e){ res.failed++; }
     }
     return res;
   }
   if(nj.length){
-    const ans=await new Promise(r=>{ window.__dmTagWait=r; try{ DmusicNative.writeTags(JSON.stringify(nj.map(j=>({id:j.t.id,r:String(j.t.safRoot),d:String(j.t.safDoc),t:bytesB64(j.tag)})))); }catch(e){ window.__dmTagWait=null; r({list:[],cancelled:false}); } });
+    const ans=await new Promise(r=>{ window.__dmTagWait=r; try{ DmusicNative.writeTags(JSON.stringify(nj.map(j=>{ const o={id:j.t.id,r:String(j.t.safRoot),d:String(j.t.safDoc),t:bytesB64(j.tag)}; if(!j.sp.mp3){ o.o=j.sp.o; o.n=j.sp.n; o.s=j.sp.s||0; } return o; }))); }catch(e){ window.__dmTagWait=null; r({list:[],cancelled:false}); } });
     if(ans.cancelled){ res.cancelled=true; return res; }
     const by=new Map(ans.list.map(x=>[x.id,x]));
     nj.forEach(j=>{ const x=by.get(j.t.id); if(x && x.ok){ const ok=fileKey(j.t); if(x.size>0) j.t.fileSize=x.size; rekeyTrack(j.t,ok); idbPutTrack(j.t); res.ok++; } else { res.failed++; if(x && x.err==='perm') res.perm++; } });
@@ -7975,12 +8281,12 @@ function reportTagWrite(r){
   if(r.appOnly && !r.ok && !r.failed){ toast(r.perm? 'Saved in D’Orchestra. To change the file too, allow D’Orchestra to edit your music folder when the browser asks.' : 'Saved in D’Orchestra. The file on your computer couldn’t be changed.'); return; }
   if(r.ok && !r.failed) toast(r.ok===1? 'Tags saved into the file' : 'Tags saved into '+r.ok+' files');
   else if(r.failed) toast('Couldn\u2019t save into '+r.failed+' file'+(r.failed===1?'':'s')+(r.perm? ' \u2014 add the folder again to allow changes' : '')+'. The tags are saved in D’Orchestra.');
-  else if(r.skipped) toast('Tags saved in D’Orchestra (only MP3 files can be changed)');
+  else if(r.skipped) toast(r.odd? 'Tags saved in D’Orchestra. This file’s layout is unusual, so the file itself was left as it was.' : 'Tags saved in D’Orchestra (MP3, FLAC, M4A and OGG files can be changed)');
 }
 $('#tagCoverFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f && tagCoverCb) readCoverFile(f,c=>tagCoverCb(c)); });
 
 /* ================= Settings: categories like Musicolet ================= */
-const SET_SECTIONS=[['language','Language','language'],['interface','Interface','palette'],['audio','Audio','volume_up'],['library','Song library and tags','label'],['headset','Headset, Bluetooth and speakers','headset'],['notif','Notifications','notifications'],['widgets','HomeScreen widgets','widgets'],['lock','D’Orchestra lock-screen','lock'],['advanced','Advanced','advanced'],['backup','Backup/Restore','restore']];
+const SET_SECTIONS=[['language','Language','language'],['interface','Interface','palette'],['audio','Audio','volume_up'],['library','Song library and tags','label'],['headset','Headset, Bluetooth and speakers','headset'],['notif','Notifications','notifications'],['widgets','HomeScreen widgets','widgets'],['lock','D’Orchestra lock-screen','lock'],['advanced','Advanced','advanced'],['backup','Backup/Restore','restore'],['about','About, updates and feedback','info_fill']];
 const SET_MAP={ interface:['Appearance','Tabs'], audio:['Playback','Sleep timer'], library:['Library'], lock:['Lock screen','Now playing'], backup:['Backup'] };
 function settingsBack(){
   if(state.settingsSub){ state.settingsSub=null; renderView(); return; }
@@ -8004,6 +8310,7 @@ function renderSettingsView(c){
   if(sec==='headset'){ renderHeadsetPage(c); return; }
   if(sec==='widgets'){ renderWidgetsPage(c); return; }
   if(sec==='lock' && NATIVE){ renderLockPage(c); return; }
+  if(sec==='about'){ renderAboutPage(c); return; }
   if(sec==='interface'){ renderInterfacePage(c); return; }
   if(sec==='library'){ renderLibraryPage(c); return; }
   if(sec==='backup'){ renderBackupPage(c); return; }
@@ -8046,14 +8353,14 @@ function renderLibraryPage(c){
       mrow('Recycle bin',state.bin.size? plural(state.bin.size,'song')+' waiting to be deleted' : 'Empty','',' id="lb-bin" data-tap="1"')+
     '</div>'+
     '<div class="set-group"><h3>Tags and lyrics</h3>'+
-      mrow('Save tag edits into the song file','MP3 files: the song file on your '+(NATIVE? 'phone is changed too. Android asks you to allow the change.' : DESKTOP? 'PC is changed too.' : 'computer is changed too (the browser asks once to allow editing your music folder).'),switchHtml('lb-write',!!s.writeTagsToFile))+
+      mrow('Save tag edits into the song file','MP3, FLAC, M4A and OGG files: the song file on your '+(NATIVE? 'phone is changed too. Android asks you to allow the change.' : DESKTOP? 'PC is changed too.' : 'computer is changed too (the browser asks once to allow editing your music folder).'),switchHtml('lb-write',!!s.writeTagsToFile))+
       mrow('Find lyrics online','From lrclib.net, a free lyrics website. Only the title, artist, album and length are sent.',switchHtml('lb-lyon',s.lyricsOnline===true))+
       mrow('Look up lyrics when a song plays','For songs with no lyrics, a few seconds after they start (shown on Now playing; DOWNLOAD keeps them)',switchHtml('lb-lyauto',s.lyricsAuto!==false))+
       mrow('Download found lyrics automatically','Keep lyrics found online with the song straight away, so they show without internet',switchHtml('lb-lyauto2',!!s.lyricsAutoSave))+
-      mrow('Save downloaded lyrics into the song file','MP3 files. '+(NATIVE? 'Android asks you each time.' : 'The copy stored in D’Orchestra is updated.'),switchHtml('lb-lyfile',!!s.lyricsToFile))+
+      mrow('Save downloaded lyrics into the song file','MP3, FLAC, M4A and OGG files. '+(NATIVE? 'Android asks you each time.' : 'The copy stored in D’Orchestra is updated.'),switchHtml('lb-lyfile',!!s.lyricsToFile))+
       mrow('Lyrics finder','Find lyrics for all songs that have none','',' id="lb-lyfind" data-tap="1"')+
       mrow('Recognise songs by listening', acidApp()? 'On (AcoustID)'+(acidUser()? ' · your account is connected' : ' · connect your account before 1 January 2027') : 'The tag editor listens to a song to find out what it is. Needs a free AcoustID key.','',' id="lb-acid" data-tap="1"')+
-      mrow('Save star ratings into the files','MP3 files, so other players can see them too','',' id="lb-rate" data-tap="1"')+
+      mrow('Save star ratings into the files','MP3, FLAC and OGG files, so other players can see them too','',' id="lb-rate" data-tap="1"')+
       mrow('Lyrics files next to songs','Show the .lrc file that has the same name as the song'+(NATIVE?'':' (Android app)'),switchHtml('lb-lrc',!!s.lrcFiles))+
       (lrcNeedsAccess? mrow('Allow reading lyrics files','Android 11 and newer only let D’Orchestra read .lrc files from your music folders with \u201cAll files access\u201d. Songs in folders you added yourself work without it.','',' id="lb-allfiles" data-tap="1"') : '')+
     '</div>'+
@@ -8591,10 +8898,13 @@ async function drawRecapCard(i,kind,S){
   } else if(kind==='artist'){
     const a=S.artists[0];
     recapKicker(c,'Your top artist',360,fg);
-    let y=big(a.name,520,140);
+    c.font='800 140px '+SH_FONT; const nameSize=wrapText(c,a.name,W-144,3).length>1? 112 : 140;   // long names: smaller, so the list fits
+    let y=big(a.name,520,nameSize);
     c.fillStyle=acc; c.font='700 60px '+SH_FONT; c.fillText(fmtNum(a.n)+' plays',72,y+30);
-    c.fillStyle=fg; c.globalAlpha=0.75; c.font='500 44px '+SH_FONT; c.fillText('Then came',72,y+200); c.globalAlpha=1;
-    await recapList(c,S.artists.slice(1,7).map(x=>({title:x.name,n:x.n})),y+250,fg,bg,acc,false);
+    // 1.24: only as many runners-up as fit above the D'Orchestra footer (it used to run into it)
+    const listTop=y+210, rows=Math.max(0,Math.min(6,S.artists.length-1,Math.floor((H-240-listTop)/150)));
+    if(rows){ c.fillStyle=fg; c.globalAlpha=0.75; c.font='500 44px '+SH_FONT; c.fillText('Then came',72,y+170); c.globalAlpha=1;
+      await recapList(c,S.artists.slice(1,1+rows).map(x=>({title:x.name,n:x.n})),listTop,fg,bg,acc,false); }
   } else if(kind==='albums'){
     recapKicker(c,'Your top albums',260,fg);
     const al=S.albums.slice(0,4), imgs=await Promise.all(al.map(x=>loadImg(x.pic)));
@@ -9189,6 +9499,236 @@ function renderBackupPage(c){
   $('#bk-rest').addEventListener('click',()=>$('#importBackup').click());
   const pd=$('#bk-pend'); if(pd) pd.addEventListener('click',()=>{ if(confirm('Stop waiting for these songs? Their play counts and tags from the backup will be dropped.')){ try{ localStorage.removeItem('stems:pendingRestore'); }catch(e){} renderView(); } });
 }
+
+
+/* ===================== 1.24: About and updates, feedback, phone ↔ PC sync ===================== */
+const APP_VER='1.24.0';   // the one place the version is written (the lyrics finder's name uses it too)
+const SITE_URL='https://dashking2000.github.io/dorchestra';
+const updBase=()=>window.__dmUpdBase||(SITE_URL+'/download/');
+function verNewer(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; }
+function updPlatform(){ return NATIVE? 'android' : DESKTOP? 'windows' : null; }
+
+/* ---------- 1. a new version on the website: the Android and Windows apps say so and take you to it ---------- */
+async function checkUpdates(manual){
+  const pf=updPlatform();
+  if(!pf){ if(manual) toast('The web version updates by itself: you always have the newest one.'); return null; }
+  if(manual) toast('Checking for a new version…');
+  let info=null;
+  try{ const r=await netGet(updBase()+'latest.json?t='+Date.now()); if(r.code===200) info=JSON.parse(r.body); }catch(e){}
+  state.settings.updLast=Date.now(); persistSettings();
+  const it=info && info[pf];
+  if(!it || !it.version){ if(manual) toast('Couldn’t check for a new version. Are you online?'); return null; }
+  if(!verNewer(it.version,APP_VER)){ if(manual) toast('You have the newest version ('+APP_VER+')'); return it; }
+  if(!manual && state.settings.updSkip===it.version) return it;
+  showUpdate(it, info.page||SITE_URL+'/download/');
+  return it;
+}
+function showUpdate(it,page){
+  openModal('<div class="dlg-title">'+mi('system_update',26)+'<span>D’Orchestra '+escapeHtml(it.version)+' is out</span></div>'+
+    '<div class="upd-body"><div class="upd-now">You have '+escapeHtml(APP_VER)+'.</div>'+(it.notes? '<div class="upd-notes">'+escapeHtml(it.notes)+'</div>' : '')+
+    '<div class="upd-how">'+(NATIVE? 'The new version downloads in your browser. Open it and tap <b>Install</b>; your music, playlists and settings stay.' : 'The installer downloads in your browser. Run it; it replaces this version and keeps your library.')+'</div></div>'+
+    '<div class="dlg-btns"><button data-a="skip">SKIP THIS VERSION</button><button data-a="later">LATER</button><button data-a="go" class="pri">UPDATE NOW</button></div>');
+  $('#modal [data-a="go"]').addEventListener('click',()=>{ closeModal(); openUrlOut(it.url||page); });
+  $('#modal [data-a="later"]').addEventListener('click',closeModal);
+  $('#modal [data-a="skip"]').addEventListener('click',()=>{ state.settings.updSkip=it.version; persistSettings(); closeModal(); toast('You won’t be told about '+it.version+' again'); });
+}
+setTimeout(async()=>{ try{ await libReady; setTimeout(()=>{
+  const s=state.settings; if(!updPlatform() || s.updAuto===false) return;
+  if(Date.now()-(s.updLast||0) < 20*3600e3) return;
+  if(onboardOpen()) return;
+  checkUpdates(false);
+},9000); }catch(e){} },0);
+
+/* ---------- 3. feedback: the user's words plus the technical details, as a GitHub issue or copied to send anywhere ---------- */
+function feedbackDetails(){
+  const L=[];
+  L.push('Version: '+APP_VER+' ('+(NATIVE? 'Android app' : DESKTOP? 'Windows app' : 'web')+')');
+  try{ if(NATIVE){ const d=JSON.parse(DmusicNative.getDiagnostics()); ['android','device','model','manufacturer','webview'].forEach(k=>{ if(d[k]) L.push(k[0].toUpperCase()+k.slice(1)+': '+d[k]); }); if(d.buttons) L.push('Buttons log: '+String(d.buttons).split('\n').slice(-5).join(' | ')); } }catch(e){}
+  L.push('Browser: '+navigator.userAgent);
+  L.push('Screen: '+innerWidth+'×'+innerHeight+(document.body.classList.contains('nav-rail')? ' (side tabs)' : ''));
+  L.push('Songs: '+tracksArray().length+', playlists: '+state.playlists.length+', theme: '+(state.settings.theme||'')+', language: '+(state.settings.lang||'en'));
+  if(errLog.length) L.push('Recent errors:\n  '+errLog.slice(-10).join('\n  '));
+  return L.join('\n');
+}
+function openFeedback(){
+  openModal('<div class="dlg-title">'+mi('feedback',26)+'<span>Send feedback</span></div>'+
+    '<div class="fb-body"><label for="fbText">What happened, or what would you like?</label>'+
+    '<textarea id="fbText" rows="5" placeholder="For example: the lock screen doesn’t show the cover when…"></textarea>'+
+    '<label class="fb-chk"><input type="checkbox" id="fbDet" checked> Include technical details (app version, device, recent errors). No songs or personal files.</label>'+
+    '<div class="fb-note">“Send on GitHub” opens a ready-filled report on D’Orchestra’s GitHub page (a free GitHub account is needed). Or copy it and send it any way you like.</div></div>'+
+    '<div class="dlg-btns"><button data-a="x">CANCEL</button><button data-a="copy">COPY</button><button data-a="gh" class="pri">SEND ON GITHUB</button></div>');
+  const body=()=>{ const t=$('#fbText').value.trim(); return (t||'(no message)')+($('#fbDet').checked? '\n\n---\n'+feedbackDetails() : ''); };
+  const title=()=>{ const t=$('#fbText').value.trim().replace(/\s+/g,' '); return 'Feedback: '+(t? t.slice(0,70) : 'D’Orchestra '+APP_VER); };
+  $('#modal [data-a="x"]').addEventListener('click',closeModal);
+  $('#modal [data-a="copy"]').addEventListener('click',()=>{ copyText(title()+'\n\n'+body(),'Copied: paste it into WhatsApp, email or anywhere'); });
+  $('#modal [data-a="gh"]').addEventListener('click',()=>{
+    if(!$('#fbText').value.trim()){ toast('Write a few words first'); $('#fbText').focus(); return; }
+    let b=body(); if(b.length>6000) b=b.slice(0,6000)+'\n…';
+    openUrlOut('https://github.com/DashKing2000/dorchestra/issues/new?title='+encodeURIComponent(title())+'&body='+encodeURIComponent(b));
+    closeModal(); toast('Thank you! Finish sending it on the GitHub page.');
+  });
+  setTimeout(()=>{ try{ $('#fbText').focus(); }catch(e){} },80);
+}
+
+/* ---------- 4. sync: favourites, ratings, play counts and playlists between devices. Nothing is ever removed:
+   both sides end up with everything either had. Phone ↔ Windows app over the same Wi-Fi; a sync file anywhere. ---------- */
+function syncExport(){
+  const songs=[], fav=state.favorites, R=(SONG_MAPS&&SONG_MAPS.ratings)||{};
+  tracksArray().forEach(t=>{
+    const k=fileKey(t), o={k, n:t.fileName||'', d:Math.round(t.duration||0), t:t.title||'', a:t.artist||''};
+    let has=false;
+    if(fav.has(k)){ o.f=1; has=true; }
+    if(R[k]){ o.r=+R[k]; has=true; }
+    if(t.playCount){ o.pc=t.playCount; has=true; } if(t.lastPlayed){ o.lp=t.lastPlayed; has=true; }
+    if(t.plays && t.plays.length){ o.pl=t.plays.slice(-600); has=true; }
+    if(t.lrc && t.lrc.trim()){ o.lrc=t.lrc; has=true; } else if(t.lyrics && t.lyrics.trim()){ o.ly=t.lyrics; has=true; }
+    if(has) songs.push(o);
+  });
+  const inPl=new Set(); state.playlists.forEach(pl=>pl.keys.forEach(k=>inPl.add(k)));
+  const byKey=new Map(tracksArray().map(t=>[fileKey(t),t]));
+  inPl.forEach(k=>{ if(!songs.some(s=>s.k===k)){ const t=byKey.get(k); if(t) songs.push({k,n:t.fileName||'',d:Math.round(t.duration||0),t:t.title||'',a:t.artist||''}); } });
+  return {kind:'dorchestra-sync',v:1,device:NATIVE? 'Android phone' : DESKTOP? 'Windows PC' : 'browser',at:Date.now(),songs,playlists:state.playlists.map(pl=>({name:pl.name,keys:pl.keys.slice()}))};
+}
+function syncMerge(data){
+  const res={songs:0,favs:0,ratings:0,plays:0,lyrics:0,playlists:0,added:0,missing:0};
+  if(!data || data.kind!=='dorchestra-sync' || !Array.isArray(data.songs)) return null;
+  const all=tracksArray(), byKey=new Map(), byName=new Map(), byTA=new Map();
+  const norm=s=>{ try{ return netNorm(s); }catch(e){ return String(s||'').toLowerCase(); } };
+  all.forEach(t=>{ byKey.set(fileKey(t),t); const n=String(t.fileName||'').toLowerCase(); (byName.get(n)||byName.set(n,[]).get(n)).push(t); const ta=norm(t.title)+'|'+norm(t.artist); (byTA.get(ta)||byTA.set(ta,[]).get(ta)).push(t); });
+  const near=(list,d)=>(list||[]).find(x=>!d || !x.duration || Math.abs(x.duration-d)<=3)||null;
+  const map=new Map(), R=SONG_MAPS.ratings;
+  data.songs.forEach(o=>{
+    const t=byKey.get(o.k) || near(byName.get(String(o.n||'').toLowerCase()),o.d) || (o.t? near(byTA.get(norm(o.t)+'|'+norm(o.a)),o.d) : null);
+    if(!t){ res.missing++; return; }
+    map.set(o.k,t); const k=fileKey(t); let ch=false;
+    if(o.f && !state.favorites.has(k)){ state.favorites.add(k); res.favs++; }
+    if(o.r && (+R[k]||0)<o.r){ R[k]=o.r; res.ratings++; }
+    if(Array.isArray(o.pl) && o.pl.length){
+      const mine=new Set(t.plays||[]), fresh=o.pl.filter(x=>!mine.has(x));
+      if(fresh.length){ t.plays=Array.from(new Set((t.plays||[]).concat(fresh))).sort((a,b)=>a-b).slice(-600); t.playCount=(t.playCount||0)+fresh.length; res.plays+=fresh.length; ch=true; }
+    } else if(o.pc && (t.playCount||0)<o.pc){ res.plays+=o.pc-(t.playCount||0); t.playCount=o.pc; ch=true; }
+    if(o.lp && (t.lastPlayed||0)<o.lp){ t.lastPlayed=o.lp; ch=true; }
+    if(o.lrc && !(t.lrc && t.lrc.trim())){ t.lrc=o.lrc; res.lyrics++; ch=true; } else if(o.ly && !(t.lyrics && t.lyrics.trim()) && !(t.lrc && t.lrc.trim())){ t.lyrics=o.ly; res.lyrics++; ch=true; }
+    if(ch) idbPutTrack(t);
+    res.songs++;
+  });
+  (data.playlists||[]).forEach(p=>{
+    if(!p || !p.name) return;
+    const keys=(p.keys||[]).map(k=>{ const t=map.get(k)||byKey.get(k); return t? fileKey(t) : null; }).filter(Boolean);
+    let pl=state.playlists.find(x=>String(x.name).toLowerCase()===String(p.name).toLowerCase());
+    if(!pl){ if(!keys.length) return; pl=createPlaylist(p.name); res.playlists++; }
+    const have=new Set(pl.keys); let n=0; keys.forEach(k=>{ if(!have.has(k)){ pl.keys.push(k); have.add(k); n++; } });
+    res.added+=n;
+  });
+  persistFavorites(); persistPlaylists(); saveSongMap('ratings');
+  try{ renderView(); }catch(e){}
+  return res;
+}
+function syncReport(r,from){
+  if(!r){ toast('That isn’t a D’Orchestra sync file'); return; }
+  const parts=[]; if(r.favs) parts.push(plural(r.favs,'favourite')); if(r.ratings) parts.push(plural(r.ratings,'rating')); if(r.plays) parts.push(plural(r.plays,'play'));
+  if(r.playlists) parts.push(plural(r.playlists,'new playlist')); if(r.added) parts.push(plural(r.added,'song')+' added to playlists'); if(r.lyrics) parts.push(plural(r.lyrics,'song')+' with lyrics');
+  toast((from? 'Synced with '+from+': ' : 'Merged: ')+(parts.length? parts.join(', ') : 'already up to date')+(r.missing? '. '+plural(r.missing,'song')+' aren’t on this device.' : '.'),{ms:7000});
+}
+async function saveSyncFile(){
+  const json=JSON.stringify(syncExport()), d=new Date();
+  const name='DOrchestra-sync-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  if(NATIVE){ try{ if(DmusicNative.saveFile){ DmusicNative.saveFile(name,'application/json',btoa(unescape(encodeURIComponent(json)))); toast('Sync file saved in Download/DOrchestra'); return; } }catch(e){} }
+  edDownload(new Blob([json],{type:'application/json'}),name); toast('Sync file saved. Open it on your other device with “Merge a sync file”.');
+}
+function pickSyncFile(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange=async()=>{ const f=inp.files && inp.files[0]; if(!f) return; let d=null; try{ d=JSON.parse(await f.text()); }catch(e){} syncReport(syncMerge(d)); };
+  inp.click();
+}
+/* phone side: the Android app shares its data on the Wi-Fi while this page is open */
+window.__dmSyncIn=function(json){ try{ const r=syncMerge(JSON.parse(json)); syncReport(r,'your PC'); syncServeRefresh(); return r? 'ok' : 'bad'; }catch(e){ return 'bad'; } };
+function syncServeRefresh(){ try{ if(NATIVE && DmusicNative.syncUpdate) DmusicNative.syncUpdate(JSON.stringify(syncExport())); }catch(e){} }
+/* PC side: the Windows app fetches the phone's data, merges it, and sends everything back */
+async function syncWithPhone(addr,code){
+  addr=String(addr||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,''); code=String(code||'').trim();
+  if(!/^[\d.]+(:\d+)?$/.test(addr) || !/^\d{4,6}$/.test(code)){ toast('Type the phone address and code exactly as the phone shows them'); return false; }
+  if(!/:\d+$/.test(addr)) addr+=':8765';
+  const url='http://'+addr+'/dorchestra-sync?code='+code;
+  toast('Connecting to your phone…');
+  try{
+    const r=await dmDesk.syncRequest('GET',url,'');
+    if(!r || r.status!==200){ toast(r && r.status===403? 'Wrong code: check the code on your phone' : 'Couldn’t reach your phone. Are both on the same Wi-Fi, with the Sync page open on the phone?'); return false; }
+    const res=syncMerge(JSON.parse(r.body)); syncReport(res,'your phone');
+    const back=await dmDesk.syncRequest('POST',url,JSON.stringify(syncExport()));
+    if(!back || back.status!==200) toast('Your PC has the phone’s data, but sending yours back didn’t work');
+    state.settings.syncAddr=addr; persistSettings();
+    return true;
+  }catch(e){ toast('Couldn’t reach your phone'); return false; }
+}
+function openSyncPage(){ state.settingsSection='about'; state.settingsSub='sync'; navigate('settings'); state.settingsSection='about'; state.settingsSub='sync'; renderView(); }
+function renderSyncPage(c){
+  c.classList.add('fullp');
+  let phone='';
+  if(NATIVE){
+    let info=null; try{ info=JSON.parse(DmusicNative.syncServe(JSON.stringify(syncExport()))); }catch(e){}
+    phone= info && info.ip? '<div class="sync-card"><div class="sync-lbl">On your PC, open D’Orchestra › Settings › About › Sync, and type:</div>'+
+      '<div class="sync-big"><span>Phone address</span><b id="syncAddr">'+escapeHtml(info.ip+':'+info.port)+'</b></div><div class="sync-big"><span>Code</span><b id="syncCode">'+escapeHtml(String(info.code))+'</b></div>'+
+      '<div class="desc">Keep this page open until your PC says it has synced. Both need the same Wi-Fi.</div></div>'
+      : '<div class="set-info">Connect your phone to Wi-Fi to sync with your PC. Your PC must be on the same Wi-Fi.</div>';
+  }
+  const pc= DESKTOP? '<div class="sync-card"><div class="sync-lbl">On your phone, open D’Orchestra › Settings › About › Sync. Then type what it shows:</div>'+
+      '<div class="sync-in"><input id="syncIp" inputmode="decimal" placeholder="Phone address, e.g. 192.168.1.5:8765" value="'+escapeHtml(state.settings.syncAddr||'')+'"><input id="syncPin" inputmode="numeric" maxlength="6" placeholder="Code"></div>'+
+      '<button class="pri-btn" id="syncGo">'+mi('sync',20)+'<span>Sync now</span></button></div>' : '';
+  c.innerHTML='<div class="setpage">'+subTopbar('Sync with your other devices')+'<div class="settings-grid"><div class="set-group"><h3>What it does</h3>'+
+    '<div class="set-info">Brings your favourites, star ratings, play counts and history, lyrics and playlists together, so your phone and PC know the same things. Nothing is deleted: both end up with everything either had. Songs are matched by file name, length, title and artist, so each device needs its own copy of the songs.</div></div>'+
+    (NATIVE? '<div class="set-group"><h3>With the Windows app, over Wi-Fi</h3>'+phone+'</div>' : '')+
+    (DESKTOP? '<div class="set-group"><h3>With your phone, over Wi-Fi</h3>'+pc+'</div>' : '')+
+    '<div class="set-group"><h3>With a sync file (any device)</h3>'+
+      mrow('Save a sync file','Then open it on your other device','',' id="syncSave" data-tap="1"')+
+      mrow('Merge a sync file','From your other device: adds what it has, keeps everything here','',' id="syncLoad" data-tap="1"')+
+    '</div></div></div>';
+  $('#setBack').addEventListener('click',()=>{ try{ if(NATIVE && DmusicNative.syncStop) DmusicNative.syncStop(); }catch(e){} settingsBack(); });
+  $('#syncSave').addEventListener('click',saveSyncFile);
+  $('#syncLoad').addEventListener('click',pickSyncFile);
+  const go=$('#syncGo'); if(go) go.addEventListener('click',async()=>{ go.disabled=true; await syncWithPhone($('#syncIp').value,$('#syncPin').value); go.disabled=false; });
+}
+
+/* ---------- Settings › About ---------- */
+function renderAboutPage(c){
+  if(state.settingsSub==='sync'){ renderSyncPage(c); return; }
+  const s=state.settings; c.classList.add('fullp');
+  const pf=updPlatform();
+  c.innerHTML='<div class="setpage">'+subTopbar('About, updates and feedback')+'<div class="settings-grid">'+
+    '<div class="set-group"><h3>D’Orchestra</h3><div class="about-ver"><img src="'+APP_ICON.splash+'" alt=""><div><b>D’Orchestra '+escapeHtml(APP_VER)+'</b><span>'+(NATIVE? 'Android app' : DESKTOP? 'Windows app' : 'Web version')+' · made by Dking</span></div></div></div>'+
+    '<div class="set-group"><h3>Updates</h3>'+
+      (pf? mrow('Check for updates now','Last checked: '+(s.updLast? new Date(s.updLast).toLocaleString() : 'never'),'',' id="ab-check" data-tap="1"')+
+           mrow('Tell me about new versions','Checks D’Orchestra’s website about once a day',switchHtml('ab-auto',s.updAuto!==false))
+         : '<div class="set-info">The web version updates by itself whenever you open it online.</div>')+
+      mrow('Download page','All versions for Android and Windows, and what changed','',' id="ab-page" data-tap="1"')+
+    '</div>'+
+    '<div class="set-group"><h3>Help us improve</h3>'+
+      mrow('Send feedback','Report a problem or suggest something','',' id="ab-fb" data-tap="1"')+
+      mrow('Diagnostics','Technical details for finding problems','',' id="ab-diag" data-tap="1"')+
+    '</div>'+
+    '<div class="set-group"><h3>Your devices</h3>'+mrow('Sync with your other devices','Favourites, ratings, play counts, lyrics and playlists between your phone and PC','',' id="ab-sync" data-tap="1"')+'</div>'+
+    '<div class="set-group"><h3>Privacy</h3>'+mrow('Privacy policy','What stays on your device, and the few things that go online','',' id="ab-priv" data-tap="1"')+'</div>'+
+  '</div></div>';
+  $('#setBack').addEventListener('click',settingsBack); attachSubSearch(c);
+  const ck=$('#ab-check'); if(ck) ck.addEventListener('click',async()=>{ await checkUpdates(true); if(state.settingsSection==='about' && !state.settingsSub) renderAboutPage(c); });
+  const au=$('#ab-auto'); if(au) au.addEventListener('change',e=>{ s.updAuto=e.target.checked; persistSettings(); });
+  $('#ab-page').addEventListener('click',()=>openUrlOut(SITE_URL+'/download/'));
+  $('#ab-fb').addEventListener('click',openFeedback);
+  $('#ab-diag').addEventListener('click',openDiagnostics);
+  $('#ab-sync').addEventListener('click',()=>{ state.settingsSub='sync'; renderView(); });
+  $('#ab-priv').addEventListener('click',()=>openUrlOut(SITE_URL+'/download/privacy.html'));
+}
+
+/* hooks for the automated tests */
+window.__dm124={ver:()=>APP_VER, native:()=>NATIVE, checkUpdates, openFeedback, syncExport, syncMerge, syncWithPhone, drawRecapCard,
+  openAbout(sub){ state.settingsSection='about'; state.settingsSub=sub||null; navigate('settings'); state.settingsSection='about'; state.settingsSub=sub||null; renderView(); },
+  setup(cfg){ const T=n=>tracksArray().find(t=>t.fileName===n);
+    (cfg.fav||[]).forEach(n=>state.favorites.add(fileKey(T(n)))); (cfg.rate||[]).forEach(([n,r])=>setRating([T(n)],r,true));
+    (cfg.plays||[]).forEach(([n,ts])=>{ const t=T(n); t.plays=ts; t.playCount=ts.length; t.lastPlayed=Math.max(...ts); });
+    (cfg.pl||[]).forEach(([name,ns])=>{ const pl=state.playlists.find(p=>p.name===name)||createPlaylist(name); ns.forEach(n=>pl.keys.push(fileKey(T(n)))); });
+    persistFavorites(); persistPlaylists(); return JSON.stringify(syncExport()); },
+  snap(){ const T=n=>tracksArray().find(t=>t.fileName===n); return {fav:tracksArray().filter(t=>state.favorites.has(fileKey(t))).map(t=>t.fileName).sort(),
+    rate:ratingOf(T('v.ogg')), plays:T('o.opus').playCount, pls:state.playlists.map(p=>[p.name,p.keys.length]).sort()}; } };
 
 /* ---------- Android Auto, app shortcuts and Quick Settings ---------- */
 let autoLast='', autoT=0;
@@ -12092,7 +12632,7 @@ Object.assign(MI,{ lyrics_ic:'M14 3H5c-1.1 0-2 .9-2 2v14l3-3h5.6a5.4 5.4 0 01-.1
   fast_rewind:MI.fast_rewind||'M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z', fast_forward:MI.fast_forward||'M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z',
   subtitles:'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z',
   wifi_off:'M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z' });
-const LRC_SITE='https://lrclib.net', LRC_APP='DOrchestra 1.23.1 (music player for Android and the web)';
+const LRC_SITE='https://lrclib.net', LRC_APP='DOrchestra 1.24.0 (music player for Android and the web)';
 function lrcBase(){ return window.__dmLrcBase || LRC_SITE; }
 function lrcOn(){ return state.settings.lyricsOnline===true; }
 function hasLyrics(t){ return !!t && !!((t.lrc && t.lrc.trim()) || (t.lyrics && t.lyrics.trim())); }
@@ -12567,7 +13107,7 @@ function openAlbumEditor(name, tracks){
     AL_F.map(([k,lab])=>'<label class="tg-f"><span>'+lab+'</span><input data-k="'+k+'" type="'+(k==='year'?'number':'text')+'" placeholder="'+(mixed[k]? 'Different on each song (kept)' : lab)+'" value="'+escapeHtml(init[k])+'" autocomplete="off"></label>').join('')+
     '<div class="al-head"><b>Songs ('+tracks.length+')</b><button class="lnk" id="alNum">Renumber</button></div>'+
     '<div class="al-songs">'+tracks.map((t,i)=>'<div class="al-row" data-i="'+i+'"><input class="al-tn" type="number" min="0" inputmode="numeric" aria-label="Track number" value="'+(t.trackNum||'')+'" placeholder="#"><input class="al-ti" type="text" aria-label="Title" value="'+escapeHtml(t.title||'')+'" autocomplete="off"><small>'+(t.duration? fmtTime(t.duration) : '')+'</small></div>').join('')+'</div>'+
-    '<div class="tg-info">'+tracks.length+' song'+(tracks.length===1?'':'s')+(state.settings.writeTagsToFile? (writable? ' · '+writable+' can be saved into '+(writable===1?'its file':'their files')+' (MP3)' : ' · the changes are kept in D’Orchestra (only MP3 files can be written to)') : '')+'</div></div>';
+    '<div class="tg-info">'+tracks.length+' song'+(tracks.length===1?'':'s')+(state.settings.writeTagsToFile? (writable? ' · '+writable+' can be saved into '+(writable===1?'its file':'their files') : ' · the changes are kept in D’Orchestra (only MP3 files can be written to)') : '')+'</div></div>';
   sc.hidden=false; sc.scrollTop=0;
   const setCover=c=>{ cover.url=c? c.url : null; cover.type=c? c.type : null; cover.changed=true; $('#alCover').src=cover.url||PLACEHOLDER_ART; };
   const field=k=>$('.tg-f input[data-k="'+k+'"]',sc);

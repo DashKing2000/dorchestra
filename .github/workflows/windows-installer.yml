@@ -42,6 +42,7 @@ jobs:
           V="${{ steps.v.outputs.version }}"
           npm ci --no-audit --no-fund
           npx electron-builder --win dir --x64 --publish never
+          rm -f dist/win-unpacked/dxcompiler.dll dist/win-unpacked/dxil.dll
           node set-exe-info.mjs dist/win-unpacked/DOrchestra.exe build/icon.ico "$V"
           makensis -V2 -DVERSION="$V" installer.nsi
           cp "dist/DOrchestra-Setup-$V.exe" dist/DOrchestra-Setup.exe

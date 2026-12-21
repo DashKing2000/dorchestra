@@ -1,7 +1,7 @@
 {
   "name": "dorchestra",
   "productName": "DOrchestra",
-  "version": "1.23.1",
+  "version": "1.24.0",
   "description": "D’Orchestra music player for Windows",
   "author": "Dking",
   "license": "UNLICENSED",
@@ -69,6 +69,9 @@
         "description": "Song",
         "role": "Viewer"
       }
+    ],
+    "electronLanguages": [
+      "en-US"
     ]
   }
 }

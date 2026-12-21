@@ -13,6 +13,7 @@ InstallDir "$LOCALAPPDATA\Programs\DOrchestra"
 InstallDirRegKey HKCU "Software\DOrchestra" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+SetCompressorDictSize 64
 BrandingText "${APPNAME} ${VERSION}"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
