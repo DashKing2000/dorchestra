@@ -4292,23 +4292,45 @@ function maybeAskBattery(){
 /* the notification, lock screen and widgets follow the app. 1.18.1: right after the current change (a microtask),
    not on a timer: Android holds back a background app's timers (up to a minute with the screen off), which left the
    widgets showing an old song until the app was opened */
+/* 1.24.1: the song's details go to Android (notification, widgets, lock screen) at once, without waiting for its cover.
+   The small cover copy is made ahead of time (this song and the next one) and sent as soon as it's ready: making it can
+   stall while the app is in the background with the screen off, and before, nothing was sent until it finished, so the
+   widgets and the lock screen kept showing the previous song. */
+const nsCovers=new Map();   // track id -> small JPEG (base64) of its cover, for the last few songs
+function nsCoverMake(t){
+  return new Promise(res=>{
+    if(!t || !t.picUrl){ res(''); return; }
+    if(nsCovers.has(t.id)){ res(nsCovers.get(t.id)); return; }
+    const img=new Image(); let done=false;
+    const fin=v=>{ if(done) return; done=true; if(v){ nsCovers.set(t.id,v); if(nsCovers.size>8) nsCovers.delete(nsCovers.keys().next().value); } res(v||''); };
+    img.onload=()=>{ try{ const cv=document.createElement('canvas'); cv.width=cv.height=256; const cx=cv.getContext('2d'); const r=Math.max(256/img.width,256/img.height), w=img.width*r, h=img.height*r; cx.drawImage(img,(256-w)/2,(256-h)/2,w,h); fin(cv.toDataURL('image/jpeg',0.82).split(',')[1]); }catch(e){ fin(''); } };
+    img.onerror=()=>fin('');
+    setTimeout(()=>fin(''),4000);
+    img.src=t.picUrl;
+  });
+}
+function nsPrepareNext(){   // the next song's cover, made while this one plays
+  try{ const n=state.tracks.get(state.queue[state.currentPos+1]); if(n && n.picUrl && !nsCovers.has(n.id)) setTimeout(()=>nsCoverMake(n),1500); }catch(e){}
+}
 function nativeSync(){
   if(!NATIVE || nativeSync._q) return;
   nativeSync._q=true;
   Promise.resolve().then(()=>{
     nativeSync._q=false;
-    nativeWidgetSync();
-    lockLyricsSync();
+    try{ nativeWidgetSync(); }catch(e){}
+    try{ lockLyricsSync(); }catch(e){}
     const t=currentTrack(); if(!t) return;
     const playing=!!state.playing, sig=t.id+'|'+playing+'|'+t.title+'|'+t.artist+'|'+(t.picUrl?1:0);
     if(sig===nsLast) return; nsLast=sig;
-    const send=c=>{ try{ DmusicNative.setNowPlaying(t.title||'',dispName(t.artist||'','artist'),dispName(t.album||'','album'),playing,c||''); }catch(e){} nativePos(); if(playing) maybeAskBattery(); };
-    if(!t.picUrl){ send(''); return; }
-    if(nsCoverFor===t.id){ send(nsCover); return; }
-    const img=new Image();
-    img.onload=()=>{ try{ const cv=document.createElement('canvas'); cv.width=cv.height=256; const cx=cv.getContext('2d'); const r=Math.max(256/img.width,256/img.height), w=img.width*r, h=img.height*r; cx.drawImage(img,(256-w)/2,(256-h)/2,w,h); nsCover=cv.toDataURL('image/jpeg',0.82).split(',')[1]; nsCoverFor=t.id; }catch(e){ nsCover=''; } send(nsCover); };
-    img.onerror=()=>send('');
-    img.src=t.picUrl;
+    const send=c=>{ try{ DmusicNative.setNowPlaying(t.title||'',dispName(t.artist||'','artist'),dispName(t.album||'','album'),playing,c||''); }catch(e){} };
+    const have=nsCovers.get(t.id);
+    if(!t.picUrl || have!=null){ send(have||''); }
+    else {
+      send('');                                                   // details now; the cover follows in a moment
+      nsCoverMake(t).then(c=>{ if(c && currentTrack()===t && nsLast===sig) send(c); });
+    }
+    nativePos(); if(playing) maybeAskBattery();
+    nsPrepareNext();
   });
 }
 if(NATIVE){
@@ -4352,7 +4374,7 @@ if(NATIVE){
       if(!t.artCustom && (t.artTry||0)<2 && songNeedsMeta(t)) metaFill(t,t.url);
     });
     renderSoon();
-    if(cur){ nsLast=''; nsCoverFor=null; try{ nativeSync(); renderNowPlayingOverlay(); }catch(e){} }
+    if(cur){ nsLast=''; nsCovers.delete((currentTrack()||{}).id); try{ nativeSync(); renderNowPlayingOverlay(); }catch(e){} }
   };
   setTimeout(async()=>{ await libReady; setTimeout(nativeArtBackfill,2500); },0);
   /* Android answered the storage permission request (on first launch, from a button, or after Settings) */
@@ -4802,8 +4824,9 @@ function playQueueAt(idx, opts){
   incoming.el.play().catch(playFail);
   activeCh=1-activeCh;
   state.currentPos=idx;
-  rsStart(track,incoming.el);
   state.playing=true;
+  try{ nativeSync(); }catch(e){}   // 1.24.1: Android hears about the new song first
+  rsStart(track,incoming.el);
   watchPlay();
   syncActiveQueue(); lyricsCache.sig=null;
   recordPlay(track);
@@ -5438,7 +5461,7 @@ function metaPump(){
       try{ ch=await applyMeta(t, await readMeta(src)); }catch(e){}
       t._metaQ=0; t.metaTry=1; if(t.safDoc!=null) t.artTry=2;
       if(t.blob||t.safDoc) idbPutTrack(t);
-      if(ch){ renderSoon(); if(currentTrack()===t){ nsLast=''; nsCoverFor=null; try{ nativeSync(); renderPlayerBar(); renderNowPlayingOverlay(); }catch(e){} } }
+      if(ch){ renderSoon(); if(currentTrack()===t){ nsLast=''; nsCovers.delete((currentTrack()||{}).id); try{ nativeSync(); renderPlayerBar(); renderNowPlayingOverlay(); }catch(e){} } }
       metaBusy--; setTimeout(metaPump,20);
     })();
   }
@@ -10027,7 +10050,7 @@ function renderAboutPage(c){
 }
 
 /* hooks for the automated tests */
-window.__dm124={ver:()=>APP_VER, native:()=>NATIVE, checkUpdates, openFeedback, syncExport, syncMerge, syncWithPhone, drawRecapCard,
+window.__dm124={playAt:i=>playQueueAt(i), ver:()=>APP_VER, native:()=>NATIVE, checkUpdates, openFeedback, syncExport, syncMerge, syncWithPhone, drawRecapCard,
   openAbout(sub){ state.settingsSection='about'; state.settingsSub=sub||null; navigate('settings'); state.settingsSection='about'; state.settingsSub=sub||null; renderView(); },
   setup(cfg){ const T=n=>tracksArray().find(t=>t.fileName===n);
     (cfg.fav||[]).forEach(n=>state.favorites.add(fileKey(T(n)))); (cfg.rate||[]).forEach(([n,r])=>setRating([T(n)],r,true));
