@@ -7567,7 +7567,7 @@ function renderLyrics(){
   const has=data.lines.length>0, sn=L? lyrSrcName(L.src) : '';
   const bar='<div class="lyv-bar">'+
     (ly.tune && data.synced? '<button class="lyb" data-a="earlier" aria-label="Lyrics earlier">'+mi('fast_rewind',20)+'</button><span class="lyv-off">'+lyrOffLabel(t)+'</span><button class="lyb" data-a="later" aria-label="Lyrics later">'+mi('fast_forward',20)+'</button><button class="lyb lyb-t" data-a="tuned">DONE</button>'
-      : '<span class="ly-src">'+(has && sn? 'Lyrics from '+sn : '')+(TR? (has && sn? ' \u00b7 ' : '')+'Translated from '+escapeHtml(trLangName(TR.src)) : '')+'</span>'+
+      : '<span class="ly-src">'+(has && sn? 'Lyrics from '+sn : '')+(TR? (has && sn? ' \u00b7 ' : '')+'Translated into '+escapeHtml(trLangName(trTarget().split('-')[0])) : '')+'</span>'+
         (has && L && !L.saved? '<button class="lyb lyb-dl" id="lyDownload" data-a="download">'+mi('download',20)+'<span>DOWNLOAD</span></button>' : '')+
         (has && L && L.saved && /^(lrclib|ovh)/.test(L.src)? '<span class="lyv-saved" title="Saved with the song: shows without internet">'+mi('offline_pin',18)+'</span>' : '')+
         ((t.lyrOffset||0)? '<span class="lyv-off" data-a="tune">'+lyrOffLabel(t)+'</span>' : ''))+
