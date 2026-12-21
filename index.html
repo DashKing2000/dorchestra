@@ -4070,6 +4070,21 @@ function nativeWidgetSync(){
     if(payload===nwLast) return; nwLast=payload; DmusicNative.setWidgetData(payload);
   }catch(e){}
 }
+/* 1.24.1: the lock screen's queue lists every song of the queue. The whole list goes to Android only when the queue
+   itself changes (not when the song moves on); the position comes with the widget data. */
+let lqLast='';
+function lockQueueSync(){
+  try{
+    if(!NATIVE || !DmusicNative.setLockQueue) return;
+    const q=state.queue; let h=q.length;
+    for(let i=0;i<q.length;i++){ const s=String(q[i]); for(let k=0;k<s.length;k++) h=(h*31+s.charCodeAt(k))|0; }
+    const x=state.tracks.get(q[0]), y=state.tracks.get(q[q.length-1]);
+    const sig=h+'|'+q.length+'|'+(x? x.title : '')+'|'+(y? y.title : '');
+    if(sig===lqLast) return; lqLast=sig;
+    const items=q.map(id=>{ const t=state.tracks.get(id); return t? [t.title||'',dispName(t.artist||'','artist'),Math.round(t.duration||0)] : ['','',0]; });
+    DmusicNative.setLockQueue(JSON.stringify({q:items}));
+  }catch(e){}
+}
 /* 1.21: the lock screen (Android) shows the current song's lyrics, lit line by line: send them along with the song */
 let lkLyrLast='';
 function lockLyricsSync(){
@@ -4319,6 +4334,7 @@ function nativeSync(){
   nativeSync._q=true;
   Promise.resolve().then(()=>{
     nativeSync._q=false;
+    try{ lockQueueSync(); }catch(e){}
     try{ nativeWidgetSync(); }catch(e){}
     try{ lockLyricsSync(); }catch(e){}
     const t=currentTrack(); if(!t) return;
