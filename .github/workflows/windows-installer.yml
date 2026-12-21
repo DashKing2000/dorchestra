@@ -1,12 +1,13 @@
 # Builds the D’Orchestra Windows installer and publishes it as a Release (tag v<version>, file DOrchestra-Setup.exe),
 # which the download page links to. Same steps as build_desktop.sh: Electron app folder for Windows, icon and name set
 # with set-exe-info.mjs, installer made with NSIS (installer.nsi). Runs when desktop/package.json changes (a new
-# version) or by hand from the Actions tab. A version already released is skipped.
+# version) or by hand from the Actions tab. A version already released is skipped, unless desktop/REBUILD holds that
+# version number: then the installer of that release is rebuilt and replaced (same version, new files).
 name: Windows installer
 on:
   push:
     branches: [main]
-    paths: ['desktop/package.json', '.github/workflows/windows-installer.yml']
+    paths: ['desktop/package.json', 'desktop/REBUILD', '.github/workflows/windows-installer.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,7 +26,10 @@ jobs:
         run: |
           V=$(node -p "require('./desktop/package.json').version")
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          if gh release view "v$V" >/dev/null 2>&1; then echo "exists=1" >> "$GITHUB_OUTPUT"; echo "v$V is already released"; fi
+          if gh release view "v$V" >/dev/null 2>&1; then
+            if [ "$(cat desktop/REBUILD 2>/dev/null | tr -d '[:space:]')" = "$V" ]; then echo "replace=1" >> "$GITHUB_OUTPUT"; echo "v$V is released: rebuilding it (desktop/REBUILD)"
+            else echo "exists=1" >> "$GITHUB_OUTPUT"; echo "v$V is already released"; fi
+          fi
       - name: Copy the web app into the Windows app
         if: steps.v.outputs.exists != '1'
         run: |
@@ -53,5 +57,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V="${{ steps.v.outputs.version }}"
+          if [ "${{ steps.v.outputs.replace }}" = "1" ]; then gh release upload "v$V" desktop/dist/DOrchestra-Setup.exe --clobber; exit 0; fi
           gh release create "v$V" desktop/dist/DOrchestra-Setup.exe --title "D’Orchestra $V" \
             --notes "Windows installer for D’Orchestra $V. All versions and the Android app: https://dashking2000.github.io/dorchestra/download/"

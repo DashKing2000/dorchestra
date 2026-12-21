@@ -1827,7 +1827,7 @@ body.nav-rail.np-wide .np-stage{ --cov:min(calc(100vh - var(--navh) - 32px - env
 
 /* 1.24.1 holidays */
 .hol-logo{ position:relative; display:inline-block; line-height:0; }
-.hol-orn{ position:absolute; pointer-events:none; filter:drop-shadow(0 4px 8px rgba(0,0,0,.45)); transform-origin:50% 80%; }
+.hol-orn{ position:absolute; pointer-events:none; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); }
 .hol-orn svg{ width:100%; height:auto; display:block; }
 #splash.hol{ background:radial-gradient(120% 80% at 50% 38%, color-mix(in srgb, var(--hol-tint) 55%, #000) 0%, #000 70%); gap:16px; }
 html[data-theme="light"] #splash.hol{ background:radial-gradient(120% 80% at 50% 38%, color-mix(in srgb, var(--hol-tint) 55%, #000) 0%, #000 70%); }
@@ -1849,6 +1849,12 @@ body.holiday.nav-rail::after{ content:""; position:fixed; left:0; right:0; top:0
 body.holiday #npOverlay .np-bg::after{ content:""; position:absolute; inset:0; background:radial-gradient(90% 50% at 50% 0%, color-mix(in srgb, var(--hol-tint) 40%, transparent), transparent 70%); pointer-events:none; }
 .about-ver .hol-logo img{ width:56px; height:56px; }
 @media (orientation:landscape) and (max-height:600px){ #splash.hol img.round{ width:44vh; height:44vh; } #splash.hol{ gap:8px; } }
+
+
+/* 1.24.1 lyrics translations */
+.ly-line .ly-tr{ display:block; font-style:italic; font-weight:500; font-size:.72em; line-height:1.3; opacity:.8; margin-top:3px; letter-spacing:0; }
+.ly-line .ly-tr i{ font-style:italic; }
+#npLyrics .ly-line.active .ly-tr{ opacity:.85; }
 /*THEMEGEN-START*/
 /* light */
 html[data-theme="light"] .wave-shade{background:rgba(250,250,250,0.55)}
@@ -3646,7 +3652,7 @@ async function idbPutTrack(track){
     const rec={ id:track.id, fileName:track.fileName, fileSize:track.fileSize, format:track.format, folder:track.folder, path:track.path, lyrics:track.lyrics||'', lrc:track.lrc||'', albumArtist:track.albumArtist||'', composer:track.composer||'', lyricist:track.lyricist||'', syncRoot:track.syncRoot||null, missing:!!track.missing, disc:track.disc==null?null:track.disc, comment:track.comment||'', plays:track.plays||[],
       title:track.title, artist:track.artist, album:track.album, genre:track.genre, trackNum:track.trackNum, year:track.year,
       picUrl:track.picUrl, picType:track.picType, bitrateKbps:track.bitrateKbps, duration:track.duration, dateAdded:track.dateAdded,
-      playCount:track.playCount||0, lastPlayed:track.lastPlayed||0, blob:track.blob||null, safRoot:track.safRoot||null, safDoc:track.safDoc||null, artTry:track.artTry||0, metaTry:track.metaTry||0, artCustom:!!track.artCustom, mtime:track.mtime||0, binAt:track.binAt||0, binKind:track.binKind||null, lyricsSrc:track.lyricsSrc||'', lyricsTry:track.lyricsTry||0, lyricsNone:track.lyricsNone||null, lyrOffset:track.lyrOffset||0 };
+      playCount:track.playCount||0, lastPlayed:track.lastPlayed||0, lyrTr:track.lyrTr||null, blob:track.blob||null, safRoot:track.safRoot||null, safDoc:track.safDoc||null, artTry:track.artTry||0, metaTry:track.metaTry||0, artCustom:!!track.artCustom, mtime:track.mtime||0, binAt:track.binAt||0, binKind:track.binKind||null, lyricsSrc:track.lyricsSrc||'', lyricsTry:track.lyricsTry||0, lyricsNone:track.lyricsNone||null, lyrOffset:track.lyrOffset||0 };
     db.transaction(STORE_NAME,'readwrite').objectStore(STORE_NAME).put(rec);
   }catch(e){}
 }
@@ -4070,13 +4076,15 @@ function lockLyricsSync(){
     if(!NATIVE || !DmusicNative.setLockLyrics) return;
     const t=currentTrack(); if(!t) return;
     const L=lyrText(t), title=t.title||'', artist=dispName(t.artist||'','artist');
-    const sig=t.id+'|'+title+'|'+artist+'|'+(L? L.text.length+':'+L.text.slice(0,40) : '-')+'|'+(t.lyrOffset||0);
+    const sig=t.id+'|'+title+'|'+artist+'|'+(L? L.text.length+':'+L.text.slice(0,40) : '-')+'|'+(t.lyrOffset||0)+'|'+(t.lyrTr? t.lyrTr.key+(t.lyrTr.none?'n':'y') : '')+(state.settings.lyrTranslate!==false);
     if(sig===lkLyrLast) return; lkLyrLast=sig;
     const o={title:title, artist:artist};
     if(L){
       const d=parseLrc(L.text);
-      if(d.synced) o.lrc=d.lines.map(l=>[Math.max(0,Math.round((l.t-(d.offset||0)-((t.lyrOffset||0)/1000))*1000)), l.text]);
-      else o.plain=d.lines.map(l=>l.text).join('\n').trim();
+      const TR=(t.lyrTr && !t.lyrTr.none && state.settings.lyrTranslate!==false && t.lyrTr.lines.length===d.lines.length)? t.lyrTr.lines : null;
+      const tx=(l,i)=> TR && TR[i]? l.text+'\n('+TR[i]+')' : l.text;
+      if(d.synced) o.lrc=d.lines.map((l,i)=>[Math.max(0,Math.round((l.t-(d.offset||0)-((t.lyrOffset||0)/1000))*1000)), tx(l,i)]);
+      else o.plain=d.lines.map(tx).join('\n').trim();
     }
     DmusicNative.setLockLyrics(JSON.stringify(o));
   }catch(e){}
@@ -6056,6 +6064,7 @@ function emptyState(glyph,title,desc){
 
 /* ================= D’Orchestra: Musicolet-style UI ================= */
 const MI={
+  translate:'M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z',
   system_update:'M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14zm-1-6h-3V8h-2v5H8l4 4 4-4z',
   feedback:'M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z',
   sync:'M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z',
@@ -6993,41 +7002,71 @@ function holidayNow(){
 const HOL=holidayNow();
 
 /* ---- the ornaments that sit on the round logo (drawn here, no pictures needed) ---- */
+/* ornaments drawn in the logo's own coordinates: the logo is the circle centre (256,256), radius 256.
+   The frame is x -64..576, y -256..512, so it is placed at left -12.5%, top -50%, width 125% of the logo. */
 function holOrnament(kind){
-  const S=(vb,body)=>'<svg viewBox="'+vb+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+body+'</svg>';
+  const P=(deg,r)=>{ const a=deg*Math.PI/180; return [(256+r*Math.cos(a)).toFixed(1),(256+r*Math.sin(a)).toFixed(1)]; };
+  const arc=(r,a1,a2)=>{ const p1=P(a1,r),p2=P(a2,r); return 'M'+p1+' A'+r+' '+r+' 0 0 1 '+p2; };   // clockwise (screen) from a1 to a2
+  const S=body=>'<svg viewBox="-64 -256 640 768" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+body+'</svg>';
+  const fur=(r,a1,a2,w,col,shade)=>{ // a fluffy band hugging the circle
+    let b='<path d="'+arc(r,a1,a2)+'" stroke="'+shade+'" stroke-width="'+(w+6)+'" stroke-linecap="round" fill="none"/>'+
+      '<path d="'+arc(r,a1,a2)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>';
+    for(let a=a1+4;a<a2-2;a+=7){ const o=P(a,r+w/2-3), i=P(a+3.5,r-w/2+4); b+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+(w*0.2)+'" fill="'+col+'"/><circle cx="'+i[0]+'" cy="'+i[1]+'" r="'+(w*0.16)+'" fill="'+col+'"/>'; }
+    for(let a=a1+8;a<a2-4;a+=11){ const m=P(a,r+(a%2? 4:-6)); b+='<circle cx="'+m[0]+'" cy="'+m[1]+'" r="'+(w*0.09)+'" fill="'+shade+'" opacity=".55"/>'; }
+    return b; };
   switch(kind){
-    case 'santa': return S('0 0 120 100','<defs><linearGradient id="hsR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3b36"/><stop offset="1" stop-color="#a3121b"/></linearGradient></defs>'+
-      '<path d="M12 78 C16 44 40 14 74 10 C96 8 110 20 114 40 L104 44 C100 32 92 27 84 29 C72 33 90 58 98 78 Z" fill="url(#hsR)"/>'+
-      '<path d="M40 30 C52 20 66 16 78 17" stroke="#ff7b72" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>'+
-      '<rect x="4" y="70" width="104" height="24" rx="12" fill="#f7f4ef"/><rect x="4" y="82" width="104" height="12" rx="6" fill="#dcd6cc"/>'+
-      '<circle cx="108" cy="46" r="12" fill="#f7f4ef"/><circle cx="111" cy="49" r="6" fill="#dcd6cc" opacity=".7"/>');
-    case 'party': return S('0 0 100 110','<defs><linearGradient id="hpG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#ff8f00"/></linearGradient><clipPath id="hpC"><path d="M50 10 L88 96 L12 96 Z"/></clipPath></defs>'+
-      '<path d="M50 10 L88 96 L12 96 Z" fill="url(#hpG)"/><g clip-path="url(#hpC)" stroke="#7b1fa2" stroke-width="7">'+[0,1,2,3,4].map(i=>'<line x1="0" y1="'+(30+i*18)+'" x2="100" y2="'+(10+i*18)+'"/>').join('')+'</g>'+
-      '<rect x="8" y="92" width="84" height="12" rx="6" fill="#7b1fa2"/>'+[0,1,2,3,4,5,6].map(i=>'<path d="M50 10 l'+(Math.cos(i*0.9)*12).toFixed(1)+' '+(-Math.abs(Math.sin(i*0.9))*12-2).toFixed(1)+'" stroke="'+['#ffd54f','#e1bee7','#fff'][i%3]+'" stroke-width="4" stroke-linecap="round"/>').join('')+'<circle cx="50" cy="9" r="6" fill="#fff"/>');
-    case 'hardhat': return S('0 0 120 80','<path d="M18 60 C18 26 40 8 60 8 C80 8 102 26 102 60 Z" fill="#fdd835"/><path d="M52 10 h16 v46 h-16 z" fill="#f9a825"/><path d="M30 30 C36 20 44 15 52 13" stroke="#fff59d" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="4" y="56" width="112" height="14" rx="7" fill="#f9a825"/>');
-    case 'flowers': { const fl=(x,y,r,c)=>'<g transform="translate('+x+' '+y+')">'+[0,72,144,216,288].map(a=>'<ellipse rx="'+(r*0.55)+'" ry="'+r+'" fill="'+c+'" transform="rotate('+a+') translate(0 '+(-r*0.8)+')"/>').join('')+'<circle r="'+(r*0.5)+'" fill="#fff59d"/></g>';
-      return S('0 0 160 70','<path d="M8 58 C40 20 120 20 152 58" stroke="#66bb6a" stroke-width="6" fill="none" stroke-linecap="round"/>'+
-        [[20,50,8],[34,36,6,'leaf'],[48,30,12],[80,22,14],[112,30,12],[126,36,6,'leaf'],[140,50,8]].map(([x,y,r,l],i)=> l? '<ellipse cx="'+x+'" cy="'+y+'" rx="9" ry="4.5" fill="#43a047" transform="rotate('+(x<80?-35:35)+' '+x+' '+y+')"/>' : fl(x,y,r,['#f8bbd0','#ce93d8','#fff176','#ce93d8','#f8bbd0'][i%5])).join('')); }
-    case 'crescent': return S('0 0 100 100','<defs><mask id="hcM"><rect width="100" height="100" fill="#fff"/><circle cx="62" cy="40" r="32" fill="#000"/></mask><radialGradient id="hcG"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e0a800"/></radialGradient></defs>'+
-      '<circle cx="46" cy="52" r="38" fill="url(#hcG)" mask="url(#hcM)"/><path d="M78 56 l4.5 9.5 10.5 1.2 -7.8 7 2.2 10.3 -9.4 -5.4 -9.4 5.4 2.2 -10.3 -7.8 -7 10.5 -1.2z" fill="#ffe082"/>');
-    case 'lantern': return S('0 0 70 120','<line x1="35" y1="0" x2="35" y2="18" stroke="#d4a017" stroke-width="3"/><circle cx="35" cy="20" r="5" fill="none" stroke="#d4a017" stroke-width="3"/>'+
-      '<path d="M20 30 h30 l-5 -6 h-20 z" fill="#d4a017"/><path d="M16 32 h38 l-4 56 h-30 z" fill="#1b5e20" stroke="#d4a017" stroke-width="3"/>'+
-      '<path d="M24 40 h22 l-3 40 h-16 z" fill="#ffca28" opacity=".95"/><path d="M35 40 v40 M24 60 h22" stroke="#d4a017" stroke-width="2"/>'+
-      '<path d="M18 88 h34 l-6 8 h-22 z" fill="#d4a017"/><line x1="35" y1="96" x2="35" y2="110" stroke="#d4a017" stroke-width="3"/><circle cx="35" cy="113" r="4" fill="#d4a017"/>');
-    case 'rosette': return S('0 0 100 120','<path d="M34 60 L20 112 L36 102 L44 118 L52 66 Z" fill="#008751"/><path d="M66 60 L80 112 L64 102 L56 118 L48 66 Z" fill="#008751"/>'+
-      '<circle cx="50" cy="48" r="40" fill="#008751"/>'+[...Array(16)].map((_,i)=>'<circle cx="'+(50+Math.cos(i/16*6.283)*38).toFixed(1)+'" cy="'+(48+Math.sin(i/16*6.283)*38).toFixed(1)+'" r="6" fill="#008751"/>').join('')+
-      '<circle cx="50" cy="48" r="28" fill="#fff"/><rect x="31" y="30" width="12.6" height="36" fill="#008751"/><rect x="56.4" y="30" width="12.6" height="36" fill="#008751"/><rect x="31" y="30" width="38" height="36" fill="none" stroke="#e0e0e0" stroke-width="1.5"/>');
-    case 'balloons': { const b=(x,y,c,rot)=>'<path d="M'+x+' '+(y+26)+' C '+(x-6)+' '+(y+50)+' 60 70 58 110" stroke="#cfd8dc" stroke-width="1.6" fill="none"/><g transform="rotate('+rot+' '+x+' '+y+')"><ellipse cx="'+x+'" cy="'+y+'" rx="17" ry="21" fill="'+c+'"/><ellipse cx="'+(x-6)+'" cy="'+(y-8)+'" rx="4" ry="7" fill="#fff" opacity=".45"/><path d="M'+(x-4)+' '+(y+21)+' h8 l-4 5 z" fill="'+c+'"/></g>';
-      return S('0 0 120 120',b(30,34,'#ef5350',-14)+b(88,30,'#42a5f5',14)+b(60,22,'#ffca28',0)); }
+    case 'santa': { // brim pulled down over the top-left of the rim; the cap flops over to the right
+      const a1=198, a2=302, R=244, L=P(a1,R), Rt=P(a2,R);
+      const body='M'+L+' C -6 40 62 -104 222 -118 C 342 -128 428 -78 466 -8 C 478 14 484 40 482 64 L 444 62 C 442 24 426 -14 398 -32 C 388 -6 384 24 '+Rt[0]+' '+Rt[1]+' A'+R+' '+R+' 0 0 0 '+L[0]+' '+L[1]+' Z';
+      return S('<defs><linearGradient id="hsR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0443d"/><stop offset=".6" stop-color="#c81d25"/><stop offset="1" stop-color="#8e0e16"/></linearGradient>'+
+        '<linearGradient id="hsF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e0d6"/></linearGradient></defs>'+
+        '<path d="'+body+'" fill="url(#hsR)"/>'+
+        '<path d="M64 -10 C 110 -84 190 -108 270 -106" stroke="#ff8a80" stroke-width="14" stroke-linecap="round" fill="none" opacity=".35"/>'+
+        '<path d="M398 -32 C 430 -2 446 30 444 62" stroke="#7a0a12" stroke-width="10" fill="none" opacity=".45"/>'+
+        fur(R,a1,a2,58,'url(#hsF)','#cfc7ba')+
+        '<circle cx="466" cy="86" r="42" fill="#cfc7ba"/><circle cx="463" cy="82" r="40" fill="url(#hsF)"/>'+
+        [[442,62],[488,70],[448,112],[486,106],[466,48]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fff"/>').join(''));
+    }
+    case 'party': { // a cone on the top-left, its round base following the rim
+      const a1=224, a2=284, R=240, L=P(a1,R), Rt=P(a2,R), tip=[104,-196];
+      const stripes=[0.25,0.5,0.75].map(t=>{ const x1=+L[0]+(tip[0]-L[0])*t, y1=+L[1]+(tip[1]-L[1])*t, x2=+Rt[0]+(tip[0]-Rt[0])*t, y2=+Rt[1]+(tip[1]-Rt[1])*t; return '<path d="M'+x1+' '+y1+' Q '+((x1+x2)/2+8)+' '+((y1+y2)/2+14)+' '+x2+' '+y2+'" stroke="#7b1fa2" stroke-width="22" fill="none"/>'; }).join('');
+      return S('<defs><linearGradient id="hpG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#ff8f00"/></linearGradient><clipPath id="hpC"><path id="hpB" d="M'+L+' L'+tip+' L'+Rt+' A'+R+' '+R+' 0 0 0 '+L+' Z"/></clipPath></defs>'+
+        '<path d="M'+L+' L'+tip+' L'+Rt+' A'+R+' '+R+' 0 0 0 '+L+' Z" fill="url(#hpG)"/><g clip-path="url(#hpC)">'+stripes+'</g>'+
+        '<path d="'+arc(R,a1-1,a2+1)+'" stroke="#7b1fa2" stroke-width="26" stroke-linecap="round" fill="none"/>'+
+        [0,1,2,3,4,5,6,7].map(i=>{ const a=-160+i*20, x=tip[0]+Math.cos(a*Math.PI/180)*44, y=tip[1]+Math.sin(a*Math.PI/180)*44; return '<path d="M'+tip+' L'+x.toFixed(1)+' '+y.toFixed(1)+'" stroke="'+['#ffd54f','#e1bee7','#ffffff','#80deea'][i%4]+'" stroke-width="9" stroke-linecap="round"/>'; }).join('')+
+        '<circle cx="'+tip[0]+'" cy="'+tip[1]+'" r="16" fill="#fff"/>');
+    }
+    case 'hardhat': { // a helmet whose rim follows the circle
+      const a1=212, a2=328, R=240, L=P(a1,R), Rt=P(a2,R);
+      return S('<defs><linearGradient id="hhG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffee58"/><stop offset="1" stop-color="#f9a825"/></linearGradient></defs>'+
+        '<path d="M'+L+' C 50 -30 140 -110 256 -110 C 372 -110 462 -30 '+Rt[0]+' '+Rt[1]+' A'+R+' '+R+' 0 0 0 '+L+' Z" fill="url(#hhG)"/>'+
+        '<path d="M232 -108 L280 -108 L288 16 L224 16 Z" fill="#f9a825"/><path d="M110 -30 C 140 -80 180 -100 214 -108" stroke="#fff9c4" stroke-width="14" stroke-linecap="round" fill="none"/>'+
+        '<path d="'+arc(R+8,a1-6,a2+6)+'" stroke="#f57f17" stroke-width="34" stroke-linecap="round" fill="none"/><path d="'+arc(R+8,a1-6,a2+6)+'" stroke="#fbc02d" stroke-width="24" stroke-linecap="round" fill="none"/>');
+    }
+    case 'flowers': { // a crown of spring flowers sitting along the top of the rim
+      const fl=(deg,r,size,c)=>{ const [x,y]=P(deg,r); return '<g transform="translate('+x+' '+y+') rotate('+(deg+90)+')">'+[0,72,144,216,288].map(a=>'<ellipse rx="'+(size*0.55)+'" ry="'+size+'" fill="'+c+'" transform="rotate('+a+') translate(0 '+(-size*0.78)+')"/>').join('')+'<circle r="'+(size*0.48)+'" fill="#fff176"/><circle r="'+(size*0.22)+'" fill="#f9a825"/></g>'; };
+      const leaf=(deg,r,ang)=>{ const [x,y]=P(deg,r); return '<ellipse cx="'+x+'" cy="'+y+'" rx="26" ry="11" fill="#43a047" transform="rotate('+(deg+90+ang)+' '+x+' '+y+')"/>'; };
+      let b='<path d="'+arc(258,198,342)+'" stroke="#2e7d32" stroke-width="12" stroke-linecap="round" fill="none"/>';
+      [204,222,240,300,318,336].forEach((d,i)=>{ b+=leaf(d,262,i%2? 35:-35); });
+      const cols=['#f8bbd0','#ce93d8','#fff59d','#b3e5fc','#f48fb1','#e1bee7','#f8bbd0'];
+      [[200,20],[218,26],[238,32],[256,24],[273,38],[292,32],[312,26],[332,22],[346,17]].forEach(([d,sz],i)=>{ if(d===256) return; b+=fl(d,258,sz,cols[i%cols.length]); });
+      return S(b);
+    }
+    case 'crescent': { const [x,y]=P(316,250); return S('<defs><mask id="hcM"><rect x="-64" y="-256" width="640" height="768" fill="#fff"/><circle cx="'+(+x+30)+'" cy="'+(+y-26)+'" r="66" fill="#000"/></mask><radialGradient id="hcG"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e0a800"/></radialGradient></defs>'+
+      '<circle cx="'+x+'" cy="'+y+'" r="78" fill="url(#hcG)" mask="url(#hcM)"/><path transform="translate('+(+x+52)+' '+(+y+6)+') scale(2.4)" d="M0 -10 l2.9 6 6.6 .8 -4.9 4.5 1.3 6.5 -5.9 -3.3 -5.9 3.3 1.3 -6.5 -4.9 -4.5 6.6 -.8z" fill="#ffe082"/>'); }
+    case 'lantern': { const [x,y]=P(312,256); return S('<g transform="translate('+(+x-35*2.1)+' '+(+y-200)+') scale(2.1)">'+'<line x1="35" y1="0" x2="35" y2="18" stroke="#d4a017" stroke-width="3"/><circle cx="35" cy="20" r="5" fill="none" stroke="#d4a017" stroke-width="3"/><path d="M20 30 h30 l-5 -6 h-20 z" fill="#d4a017"/><path d="M16 32 h38 l-4 56 h-30 z" fill="#1b5e20" stroke="#d4a017" stroke-width="3"/><path d="M24 40 h22 l-3 40 h-16 z" fill="#ffca28"/><path d="M35 40 v40 M24 60 h22" stroke="#d4a017" stroke-width="2"/><path d="M18 88 h34 l-6 8 h-22 z" fill="#d4a017"/></g>'); }
+    case 'rosette': { const [x,y]=P(318,240); return S('<g transform="translate('+(+x-100)+' '+(+y-96)+') scale(2)"><path d="M34 60 L20 112 L36 102 L44 118 L52 66 Z" fill="#006b40"/><path d="M66 60 L80 112 L64 102 L56 118 L48 66 Z" fill="#006b40"/><circle cx="50" cy="48" r="40" fill="#008751"/>'+[...Array(16)].map((_,i)=>'<circle cx="'+(50+Math.cos(i/16*6.283)*38).toFixed(1)+'" cy="'+(48+Math.sin(i/16*6.283)*38).toFixed(1)+'" r="6" fill="#008751"/>').join('')+'<circle cx="50" cy="48" r="28" fill="#fff"/><rect x="31" y="30" width="12.6" height="36" fill="#008751"/><rect x="56.4" y="30" width="12.6" height="36" fill="#008751"/></g>'); }
+    case 'balloons': { const [x,y]=P(318,248); const b=(bx,by,c,rot)=>'<path d="M'+bx+' '+(by+52)+' C '+(bx-10)+' '+(by+100)+' '+x+' '+(+y-60)+' '+x+' '+y+'" stroke="#cfd8dc" stroke-width="3" fill="none"/><g transform="rotate('+rot+' '+bx+' '+by+')"><ellipse cx="'+bx+'" cy="'+by+'" rx="34" ry="42" fill="'+c+'"/><ellipse cx="'+(bx-12)+'" cy="'+(by-16)+'" rx="8" ry="14" fill="#fff" opacity=".45"/><path d="M'+(bx-8)+' '+(by+42)+' h16 l-8 10 z" fill="'+c+'"/></g>';
+      return S(b(+x-70,+y-190,'#ef5350',-14)+b(+x+50,+y-200,'#42a5f5',14)+b(+x-8,+y-236,'#ffca28',0)+'<circle cx="'+x+'" cy="'+y+'" r="7" fill="#cfd8dc"/>'); }
   }
   return '';
 }
+
 /* where each ornament sits on the round logo (percent of the logo's size) */
-const ORN_POS={santa:'left:-10%;top:-19%;width:70%;transform:rotate(-16deg)', party:'left:-4%;top:-34%;width:46%;transform:rotate(-22deg)', hardhat:'left:14%;top:-22%;width:72%',
-  flowers:'left:4%;top:-12%;width:92%', crescent:'right:-10%;top:-10%;width:40%', lantern:'right:-4%;top:-22%;width:24%', rosette:'right:-12%;top:-14%;width:40%', balloons:'right:-26%;top:-34%;width:56%'};
+const ORN_FRAME='left:-12.5%;top:-50%;width:125%';   // every ornament is drawn in the logo's own coordinates (1.24.1 b)
 function holLogo(imgHtml,size){
   if(!HOL) return imgHtml;
-  return '<span class="hol-logo" style="'+(size? 'width:'+size+';height:'+size+';' : '')+'">'+imgHtml+'<span class="hol-orn" style="'+ORN_POS[HOL.orn]+'">'+holOrnament(HOL.orn)+'</span></span>';
+  return '<span class="hol-logo" style="'+(size? 'width:'+size+';height:'+size+';' : '')+'">'+imgHtml+'<span class="hol-orn" style="'+ORN_FRAME+'">'+holOrnament(HOL.orn)+'</span></span>';
 }
 
 /* ---- the garland: one tile, repeated along the tab bar (and the top of the opening screen) ---- */
@@ -7432,6 +7471,65 @@ async function lyrLookup(t,quiet){
   }
   return r;
 }
+
+/* ===================== 1.24.1: lyrics translator. Lyrics not in the phone's language get a translation under each line,
+   in brackets and italics. Google Translate (its free web endpoint); saved with the song, so it works offline afterwards. ===================== */
+const trBase=()=>window.__dmTrBase||'https://translate.googleapis.com/translate_a/single';
+function trTarget(){ const l=String((navigator.languages&&navigator.languages[0])||navigator.language||'en'); const b=l.toLowerCase().split('-')[0]; return b==='zh'? (/tw|hk|hant/i.test(l)? 'zh-TW' : 'zh-CN') : (b||'en'); }
+const EN_WORDS=new Set('the you i me my a to and in of it is that on your all be we for no so love just like what this with know when baby oh but up down can do got not don\'t i\'m it\'s are was yeah na go now one time want never get let way out night feel say see make never been there they she he her his our us how come back take give right'.split(' '));
+function trLooksLike(text,lang){   // skip the request when the words are plainly already in the phone's language (only judged for English)
+  if(lang!=='en') return false;
+  if(/[^\x00-\u024f\u2018-\u201f\u2026\u266a]/.test(text)) return false;   // other alphabets: Korean, Arabic, Japanese...
+  const w=text.toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean); if(w.length<6) return false;
+  const hit=w.filter(x=>EN_WORDS.has(x)).length/w.length;
+  return hit>=0.28 && !/[àâçéèêëîïôûùüÿœæñ¿¡ãõ]/i.test(text);
+}
+const trNorm=s=>String(s||'').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
+const trBusy=new Set();
+async function trFetch(q,tl){
+  const url=trBase()+'?client=gtx&sl=auto&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(q);
+  let r=null;
+  if(DESKTOP && window.dmDesk && dmDesk.trGet){ try{ r=await dmDesk.trGet(url); }catch(e){} }
+  else r=await netGet(url);
+  if(!r || r.code!==200 && r.status!==200) return null;
+  let j; try{ j=JSON.parse(r.body); }catch(e){ return null; }
+  if(!Array.isArray(j) || !Array.isArray(j[0])) return null;
+  return {text:j[0].map(s=>s && s[0] || '').join(''), src:String(j[2]||'')};
+}
+/* returns the saved translation for these lyrics if there is one; otherwise starts one (once) and redraws when it's ready */
+function lyrTranslation(t,lines){
+  if(!t || !lines || !lines.length || state.settings.lyrTranslate===false) return null;
+  const tl=trTarget(), all=lines.map(l=>String(l.text||'')).join('\n'), key=tl+':'+all.length+':'+trNorm(all).slice(0,60);
+  const c=t.lyrTr;
+  if(c && c.key===key) return c.none? null : c;
+  if(trBusy.has(t.id) || t._trFail===key || !navigator.onLine) return null;
+  if(trLooksLike(all,tl)){ t.lyrTr={key,none:1}; return null; }
+  trBusy.add(t.id);
+  (async()=>{
+    try{
+      const uniq=[...new Set(lines.map(l=>String(l.text||'').trim()).filter(x=>x && /\p{L}/u.test(x)))];
+      const map=new Map(); let src='', chunk=[], n=0, ok=true;
+      const flush=async()=>{ if(!chunk.length) return; const r=await trFetch(chunk.join('\n'),tl); if(!r){ ok=false; chunk=[]; n=0; return; }
+        if(r.src && !src) src=r.src;
+        const out=r.text.split('\n');
+        if(out.length===chunk.length) chunk.forEach((s,i)=>map.set(s,out[i].trim()));
+        else for(const s of chunk){ const one=await trFetch(s,tl); if(one) map.set(s,one.text.trim()); }   // the lines didn't line up: one by one
+        chunk=[]; n=0; };
+      for(const s of uniq){ if(n+s.length>1500) await flush(); if(!ok) break; chunk.push(s); n+=s.length+1; }
+      if(ok) await flush();
+      if(!ok){ t._trFail=key; return; }
+      const base=String(src).toLowerCase().split('-')[0], tb=tl.toLowerCase().split('-')[0];
+      const tr=lines.map(l=>{ const s=String(l.text||'').trim(), x=map.get(s); return x && trNorm(x)!==trNorm(s)? x : ''; });
+      t.lyrTr= (base===tb || !tr.some(Boolean))? {key,none:1} : {key,src:base,lines:tr};
+      if(t.blob||t.safDoc) idbPutTrack(t);
+      if(currentTrack()===t){ lyricsCache.sig=null; renderLyrics(); lkLyrLast=''; lockLyricsSync(); }
+    }catch(e){ t._trFail=key; }
+    finally{ trBusy.delete(t.id); }
+  })();
+  return null;
+}
+function trLangName(code){ try{ return new Intl.DisplayNames([trTarget()],{type:'language'}).of(code); }catch(e){ return code; } }
+
 function renderLyrics(){
   lockLyricsSync();
   const stage=$('#npStage'), box=$('#npLyrics'), t=currentTrack(), on=!!state.showLyrics;
@@ -7439,7 +7537,7 @@ function renderLyrics(){
   const b=$('#npLyr'); if(b){ b.innerHTML=mi('lyrics_ic',24); b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-label',on? 'Hide lyrics' : 'Lyrics'); }
   if(!on){ lyStop(); return; }
   const L=lyrText(t), busy=!!t && lrcBusy.has(t.id);
-  const sig=(t?t.id:'-')+'|'+(L? L.text.length+'/'+L.src+'/'+L.saved : '-')+'|'+busy+'|'+(t?(t.lyricsTry||0)+'|'+(t.lyricsNone||'')+'|'+(t.lyrOffset||0):'')+'|'+lrcOn()+'|'+navigator.onLine+'|'+(ly.tune?1:0);
+  const sig=(t?t.id:'-')+'|'+(L? L.text.length+'/'+L.src+'/'+L.saved : '-')+'|'+busy+'|'+(t?(t.lyricsTry||0)+'|'+(t.lyricsNone||'')+'|'+(t.lyrOffset||0):'')+'|'+lrcOn()+'|'+navigator.onLine+'|'+(ly.tune?1:0)+'|'+(t&&t.lyrTr? t.lyrTr.key+(t.lyrTr.none?'n':'y') : '')+'|'+(state.settings.lyrTranslate!==false);
   if(lyricsCache.sig===sig){ lyKick(); return; }
   lyricsCache={sig,data:null,active:-2,words:-1,scrolled:-2};
   if(!t){ box.innerHTML='<div class="lyv"><div class="ly-empty">Nothing playing.</div></div>'; return; }
@@ -7447,9 +7545,11 @@ function renderLyrics(){
   if(!data.lines.some(l=>String(l.text||'').trim())) data.lines=[];
   lyricsCache.data=data;
   let inner;
+  const TR= data.lines.length? lyrTranslation(t,data.lines) : null;
   if(data.lines.length){
     inner=data.lines.map((l,i)=>{
-      const txt= l.words? l.words.map((w,k)=>'<span class="lyw" data-k="'+k+'">'+escapeHtml(w.text)+'</span>').join('') : (escapeHtml(l.text)||(data.synced? '\u266a' : '&nbsp;'));
+      let txt= l.words? l.words.map((w,k)=>'<span class="lyw" data-k="'+k+'">'+escapeHtml(w.text)+'</span>').join('') : (escapeHtml(l.text)||(data.synced? '\u266a' : '&nbsp;'));
+      if(TR && TR.lines[i]) txt+='<span class="ly-tr">(<i>'+escapeHtml(TR.lines[i])+'</i>)</span>';
       return '<div class="ly-line'+(data.synced? ' synced' : ' plain')+(l.words? ' wsync' : '')+(!l.text && data.synced? ' gap' : '')+'" data-i="'+i+'">'+txt+'</div>';
     }).join('');
     if(!data.synced) inner='<div class="ly-note">These lyrics have no timing, so they don\u2019t follow the song.'+(lrcOn() && navigator.onLine? ' <button class="ilnk" data-a="timed">Look for timed lyrics</button>' : '')+'</div>'+inner;
@@ -7467,7 +7567,7 @@ function renderLyrics(){
   const has=data.lines.length>0, sn=L? lyrSrcName(L.src) : '';
   const bar='<div class="lyv-bar">'+
     (ly.tune && data.synced? '<button class="lyb" data-a="earlier" aria-label="Lyrics earlier">'+mi('fast_rewind',20)+'</button><span class="lyv-off">'+lyrOffLabel(t)+'</span><button class="lyb" data-a="later" aria-label="Lyrics later">'+mi('fast_forward',20)+'</button><button class="lyb lyb-t" data-a="tuned">DONE</button>'
-      : '<span class="ly-src">'+(has && sn? 'Lyrics from '+sn : '')+'</span>'+
+      : '<span class="ly-src">'+(has && sn? 'Lyrics from '+sn : '')+(TR? (has && sn? ' \u00b7 ' : '')+'Translated from '+escapeHtml(trLangName(TR.src)) : '')+'</span>'+
         (has && L && !L.saved? '<button class="lyb lyb-dl" id="lyDownload" data-a="download">'+mi('download',20)+'<span>DOWNLOAD</span></button>' : '')+
         (has && L && L.saved && /^(lrclib|ovh)/.test(L.src)? '<span class="lyv-saved" title="Saved with the song: shows without internet">'+mi('offline_pin',18)+'</span>' : '')+
         ((t.lyrOffset||0)? '<span class="lyv-off" data-a="tune">'+lyrOffLabel(t)+'</span>' : ''))+
@@ -7546,6 +7646,7 @@ function lyrMenu(anchor,t){
   const L=lyrText(t), has=!!(L && L.text.trim()), timed=!!(lyricsCache.data && lyricsCache.data.synced), items=[];
   if(has && !L.saved) items.push(['Download (keep for offline)',()=>lyrDownload(t),false,'download']);
   items.push(['Search other lyrics online',()=>openLyricsSearch(t),false,'subtitles']);
+  if(has) items.push([state.settings.lyrTranslate===false? 'Show translations' : 'Hide translations',()=>{ state.settings.lyrTranslate= state.settings.lyrTranslate===false; persistSettings(); lyricsCache.sig=null; renderLyrics(); lkLyrLast=''; lockLyricsSync(); toast(state.settings.lyrTranslate? 'Lyrics in other languages are translated' : 'Translations hidden'); },false,'translate']);
   if(timed) items.push(['Adjust timing'+((t.lyrOffset||0)? ' ('+lyrOffLabel(t)+')' : ''),()=>{ ly.tune=true; lyricsCache.sig=null; renderLyrics(); },false,'timer']);
   items.push([has? 'Edit or sync lyrics' : 'Type or paste lyrics',()=>openLyricsEditor(t),false,'edit']);
   items.push(['Load a .lrc file',()=>$('#lrcFilePick').click(),false,'folder_open']);

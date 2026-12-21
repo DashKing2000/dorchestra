@@ -108,6 +108,16 @@ ipcMain.handle('dm:writeTagAt', async (e, file, b64, at, len, size) => {
   } catch (err) { return { ok: false, err: String(err && err.code || err) }; }
 });
 
+// ---------------------------------------------------------------- 1.24.1: lyrics translation (Google Translate's web endpoint only)
+ipcMain.handle('dm:trGet', async (e, url) => {
+  try {
+    const u = new URL(String(url));
+    if (u.protocol !== 'https:' || u.hostname !== 'translate.googleapis.com' || u.pathname !== '/translate_a/single') return { status: 0, body: 'refused' };
+    const r = await net.fetch(u.toString());
+    return { status: r.status, body: await r.text() };
+  } catch (err) { return { status: 0, body: String(err) }; }
+});
+
 // ---------------------------------------------------------------- 1.24: sync with the phone over Wi-Fi (local network addresses only)
 ipcMain.handle('dm:syncRequest', async (e, method, url, body) => {
   try {

@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('dmDesk', {
   scanFolder: (id, cb) => { scanCbs[String(id)] = cb; ipcRenderer.send('dm:scan', String(id)); },
   writeTag: (file, b64, oldLen) => ipcRenderer.invoke('dm:writeTag', String(file), String(b64), Number(oldLen) || 0),
   writeTagAt: (file, b64, at, len, size) => ipcRenderer.invoke('dm:writeTagAt', String(file), String(b64), Number(at) || 0, Number(len) || 0, Number(size) || 0),
+  trGet: url => ipcRenderer.invoke('dm:trGet', String(url)),
   syncRequest: (method, url, body) => ipcRenderer.invoke('dm:syncRequest', String(method), String(url), String(body || '')),
   openBrowser: url => ipcRenderer.send('dm:openBrowser', String(url || '')),
   onLibChanged: f => { libCbs.push(f); },
