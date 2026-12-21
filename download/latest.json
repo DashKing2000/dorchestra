@@ -1,9 +1,9 @@
 {
  "android": {
-  "version": "1.24.0",
+  "version": "1.24.1",
   "date": "2026-12-21",
-  "notes": "A redesigned lock screen in your cover’s colours, tag edits saved into FLAC, M4A and OGG files too, phone ↔ PC sync of favourites, ratings, play counts and playlists, new-version alerts, and Send feedback.",
-  "url": "https://dashking2000.github.io/dorchestra/download/DOrchestra-1.24.0.apk"
+  "notes": "Holiday decorations: Christmas, New Year, Easter, Ramadan, both Eids and Nigeria’s national days dress up the app by themselves, with an ornament on the logo, a festive opening screen, holiday colours and falling snow or confetti.",
+  "url": "https://dashking2000.github.io/dorchestra/download/DOrchestra-1.24.1.apk"
  },
  "windows": {
   "version": "1.24.0",

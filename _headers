@@ -32,6 +32,10 @@
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment
   Cache-Control: no-cache
+/download/DOrchestra-1.24.1.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment
+  Cache-Control: no-cache
 /download/img/*
   Cache-Control: public, max-age=604800
 /download/fonts/*

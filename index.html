@@ -1823,6 +1823,32 @@ body.nav-rail.np-wide .np-stage{ --cov:min(calc(100vh - var(--navh) - 32px - env
 .sync-in input#syncPin{ flex:0 1 110px; letter-spacing:.2em; }
 .pri-btn{ display:inline-flex; align-items:center; gap:8px; border:none; border-radius:22px; padding:10px 20px; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
 .pri-btn:disabled{ opacity:.5; }
+
+
+/* 1.24.1 holidays */
+.hol-logo{ position:relative; display:inline-block; line-height:0; }
+.hol-orn{ position:absolute; pointer-events:none; filter:drop-shadow(0 4px 8px rgba(0,0,0,.45)); transform-origin:50% 80%; }
+.hol-orn svg{ width:100%; height:auto; display:block; }
+#splash.hol{ background:radial-gradient(120% 80% at 50% 38%, color-mix(in srgb, var(--hol-tint) 55%, #000) 0%, #000 70%); gap:16px; }
+html[data-theme="light"] #splash.hol{ background:radial-gradient(120% 80% at 50% 38%, color-mix(in srgb, var(--hol-tint) 55%, #000) 0%, #000 70%); }
+#splash.hol .hol-logo{ animation:splashin .7s ease-out; margin-bottom:8px; }
+#splash.hol .hol-orn{ animation:holdrop .9s cubic-bezier(.2,1.4,.4,1) .25s both; }
+#splash.hol img.round{ animation:none; box-shadow:0 0 70px color-mix(in srgb, var(--hol-accent) 45%, transparent); }
+#splash .sp-strip{ position:absolute; left:0; right:0; top:0; height:44px; background:var(--hol-strip) repeat-x 0 0/72px 44px; opacity:.95; }
+body.hol-ramadan #splash .sp-strip, body.hol-eidfitr #splash .sp-strip, body.hol-eidadha #splash .sp-strip{ background-size:96px 44px; }
+#splash .sp-greet{ color:#fff; font-size:clamp(26px,7vw,40px); font-weight:700; letter-spacing:-.01em; text-align:center; padding:0 24px; animation:holup .8s ease-out .35s both; text-shadow:0 2px 18px color-mix(in srgb, var(--hol-accent) 60%, transparent); }
+#splash .sp-sub{ color:#d9d3c5; font-size:15px; margin-top:-8px; animation:holup .8s ease-out .5s both; }
+@keyframes holdrop{ from{ opacity:0; translate:0 -40px; } to{ opacity:1; translate:0 0; } }
+@keyframes holup{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+body.holiday .bottomnav::before{ content:""; position:absolute; left:0; right:0; top:-11px; height:22px; background:var(--hol-strip) repeat-x 0 0/72px 22px; pointer-events:none; z-index:1; }
+body.holiday.hol-ramadan .bottomnav::before, body.holiday.hol-eidfitr .bottomnav::before, body.holiday.hol-eidadha .bottomnav::before{ background-size:96px 22px; }
+body.holiday.nav-rail .bottomnav::before, body.holiday.nav-top .bottomnav::before{ display:none; }
+body.holiday.nav-rail::after{ content:""; position:fixed; left:0; right:0; top:0; height:16px; background:var(--hol-strip) repeat-x 0 -4px/72px 22px; pointer-events:none; z-index:35; opacity:.9; }
+#holFx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:250; opacity:0; transition:opacity .8s ease; }
+#holFx.on{ opacity:1; }
+body.holiday #npOverlay .np-bg::after{ content:""; position:absolute; inset:0; background:radial-gradient(90% 50% at 50% 0%, color-mix(in srgb, var(--hol-tint) 40%, transparent), transparent 70%); pointer-events:none; }
+.about-ver .hol-logo img{ width:56px; height:56px; }
+@media (orientation:landscape) and (max-height:600px){ #splash.hol img.round{ width:44vh; height:44vh; } #splash.hol{ gap:8px; } }
 /*THEMEGEN-START*/
 /* light */
 html[data-theme="light"] .wave-shade{background:rgba(250,250,250,0.55)}
@@ -2450,6 +2476,7 @@ html[data-theme="dark"] .mainmenu .mm-back{border-bottom:1px solid #3c3c3c}
 html[data-theme="dark"] .nrow2 img,html[data-theme="dark"] .nrow2 .nr-ph{background:#2c2b32}
 html[data-theme="dark"] .pl-art.card{box-shadow:0 4px 14px rgba(18,18,18,0.35)}
 html[data-theme="dark"] .np-ctrl .np-playbtn{box-shadow:0 6px 22px rgba(18,18,18,0.35)}
+html[data-theme="dark"] #splash.hol{background:radial-gradient(120% 80% at 50% 38%, color-mix(in srgb, var(--hol-tint) 55%, #121212) 0%, #121212 70%)}
 /* sepia */
 html[data-theme="sepia"] .wave-shade{background:rgba(246,238,224,0.55)}
 html[data-theme="sepia"] .dropzone{background:rgba(246,238,224,0.75)}
@@ -6824,7 +6851,7 @@ function renderSettingsAll(c){
   $('#s-sleepsongsgo').addEventListener('click',()=>{ startSleepSongs(parseInt($('#s-sleepsongs').value)); renderSettingsView(c); });
   const sx=$('#s-sleepsongsx'); if(sx) sx.addEventListener('click',()=>{ cancelSleepSongs(); renderSettingsView(c); });
   $all('#s-theme button').forEach(b=>b.addEventListener('click',()=>{ s.theme=b.getAttribute('data-v'); applyTheme(); persistSettings(); renderSettingsView(c); }));
-  $all('#s-accent button').forEach(b=>b.addEventListener('click',()=>{ s.accent=b.getAttribute('data-hex'); applyAccent(); persistSettings(); renderSettingsView(c); }));
+  $all('#s-accent button').forEach(b=>b.addEventListener('click',()=>{ s.accent=b.getAttribute('data-hex'); applyAccent(); persistSettings(); if(HOL) toast('Saved. Your colour comes back after the '+(HOL.id==='newyear'? 'New Year' : 'holiday')+'.'); renderSettingsView(c); }));
   $all('#s-density button').forEach(b=>b.addEventListener('click',()=>{ s.density=b.getAttribute('data-v'); applyDensity(); persistSettings(); renderSettingsView(c); }));
   $all('#s-albumview button').forEach(b=>b.addEventListener('click',()=>{ s.albumViewType=b.getAttribute('data-v'); persistSettings(); renderSettingsView(c); }));
   $('#s-landing').addEventListener('change',e=>{ s.landing=e.target.value; persistSettings(); });
@@ -6901,11 +6928,190 @@ function setupPWA(){
     $('#appleTouchIcon').href=APP_ICON.apple180;
   }catch(e){}
 }
+
+/* ===================== 1.24.1: holidays. The app dresses up by itself on Christmas, New Year, Easter, Ramadan,
+   both Eids and Nigeria's national days: an ornament on the logo, a festive opening screen, holiday colours,
+   a garland on the tab bar, and gentle snow / confetti / petals / stars on the opening screen and Now playing. ===================== */
+const HOLIDAYS={
+  christmas:{greet:'Merry Christmas', sub:'and a joyful season', accent:'#e53935', orn:'santa', fx:'snow', strip:'lights', tint:'#b71c1c'},
+  newyear:{greet:'Happy New Year', sub:'', accent:'#ffb300', orn:'party', fx:'confetti', strip:'bunting', cols:['#ffd54f','#e0e0e0','#ab47bc','#ffb300'], tint:'#6d4c00'},
+  easter:{greet:'Happy Easter', sub:'He is risen', accent:'#ab47bc', orn:'flowers', fx:'petals', strip:'vine', tint:'#4a148c'},
+  ramadan:{greet:'Ramadan Kareem', sub:'', accent:'#26a69a', orn:'crescent', fx:'stars', strip:'lanterns', tint:'#004d40'},
+  eidfitr:{greet:'Eid Mubarak', sub:'Happy Eid al-Fitr', accent:'#43a047', orn:'lantern', fx:'stars', strip:'lanterns', tint:'#1b5e20'},
+  eidadha:{greet:'Eid Mubarak', sub:'Happy Eid al-Adha', accent:'#43a047', orn:'lantern', fx:'stars', strip:'lanterns', tint:'#1b5e20'},
+  independence:{greet:'Happy Independence Day', sub:'Nigeria at {n}', accent:'#00a86b', orn:'rosette', fx:'flag', strip:'bunting', cols:['#008751','#ffffff'], tint:'#00543a'},
+  democracy:{greet:'Happy Democracy Day', sub:'Nigeria, 12 June', accent:'#00a86b', orn:'rosette', fx:'flag', strip:'bunting', cols:['#008751','#ffffff'], tint:'#00543a'},
+  workers:{greet:'Happy Workers’ Day', sub:'Thank you for all you do', accent:'#fb8c00', orn:'hardhat', fx:'confetti', strip:'bunting', cols:['#fb8c00','#1e88e5','#fdd835'], tint:'#6d3200'},
+  children:{greet:'Happy Children’s Day', sub:'', accent:'#29b6f6', orn:'balloons', fx:'balloons', strip:'bunting', cols:['#ef5350','#ffca28','#66bb6a','#42a5f5','#ab47bc'], tint:'#01579b'}
+};
+function easterSunday(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
+/* the Islamic (Hijri) month and day of a date: from the phone's own calendar (Umm al-Qura), else from a table */
+const HIJRI_FMT=(()=>{ try{ const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'}); return /islamic/.test(f.resolvedOptions().calendar)? f : null; }catch(e){ return null; } })();
+const HIJRI_TABLE={ // year: [Ramadan 1, Eid al-Fitr, Eid al-Adha] (Gregorian, month-day); used only if the phone has no Islamic calendar
+  2025:['03-01','03-30','06-06'],2026:['02-18','03-20','05-27'],2027:['02-08','03-10','05-16'],2028:['01-28','02-27','05-05'],2029:['01-16','02-15','04-24'],
+  2030:['01-06','02-05','04-13'],2031:['12-26*','01-25','04-02'],2032:['12-15*','01-14','03-22'],2033:['12-04*','01-03','03-11'],2034:['11-23*','12-13','03-01'],2035:['11-12*','12-02','02-18']};
+function hijriMD(d){
+  if(HIJRI_FMT){ try{ const p=HIJRI_FMT.formatToParts(d); const m=+p.find(x=>x.type==='month').value, dd=+p.find(x=>x.type==='day').value; if(m && dd) return [m,dd]; }catch(e){} }
+  return null;
+}
+function islamicHoliday(d){
+  const h=hijriMD(d);
+  if(h){ const [m,dd]=h; if(m===10 && dd<=3) return 'eidfitr'; if(m===12 && dd>=10 && dd<=12) return 'eidadha'; if(m===9) return 'ramadan'; return null; }
+  const day=(y,md)=>{ const s=md.replace('*',''); return new Date((md.indexOf('*')>=0? y-1 : y),+s.slice(0,2)-1,+s.slice(3,5)); };
+  const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(), D=864e5;
+  for(const y of [d.getFullYear(),d.getFullYear()+1]){ const r=HIJRI_TABLE[y]; if(!r) continue;
+    const ram=day(y,r[0]).getTime(), fitr=new Date(y,+r[1].slice(0,2)-1,+r[1].slice(3,5)).getTime(), adha=new Date(y,+r[2].slice(0,2)-1,+r[2].slice(3,5)).getTime();
+    if(t>=fitr && t<fitr+3*D) return 'eidfitr'; if(t>=adha && t<adha+3*D) return 'eidadha'; if(t>=ram && t<fitr) return 'ramadan'; }
+  return null;
+}
+function holidayOn(d){
+  d=d||new Date();
+  const m=d.getMonth()+1, day=d.getDate(), y=d.getFullYear();
+  const isl=islamicHoliday(d);
+  if(isl==='eidfitr' || isl==='eidadha') return isl;
+  if((m===12 && day===31) || (m===1 && day<=3)) return 'newyear';
+  if(m===12 && day>=15) return 'christmas';
+  if(m===10 && day===1) return 'independence';
+  if(m===6 && day===12) return 'democracy';
+  if(m===5 && day===1) return 'workers';
+  if(m===5 && day===27) return 'children';
+  const e=easterSunday(y), t=new Date(y,d.getMonth(),day).getTime(), D=864e5;
+  if(t>=e.getTime()-2*D && t<=e.getTime()+D) return 'easter';
+  if(isl==='ramadan') return 'ramadan';
+  return null;
+}
+function holidayNow(){
+  let id=null;
+  try{ const q=/[?&]holiday=([a-z]+)/.exec(location.search||''); id= q? (q[1]==='none'? '' : q[1]) : (window.__dmHoliday!=null? window.__dmHoliday : null); }catch(e){}
+  if(id==null) id=holidayOn(new Date());
+  if(!id || !HOLIDAYS[id]) return null;
+  const h=Object.assign({id},HOLIDAYS[id]), now=new Date();
+  if(id==='newyear') h.greet='Happy New Year '+(now.getMonth()===11? now.getFullYear()+1 : now.getFullYear());
+  if(id==='independence') h.sub='Nigeria at '+(now.getFullYear()-1960);
+  return h;
+}
+const HOL=holidayNow();
+
+/* ---- the ornaments that sit on the round logo (drawn here, no pictures needed) ---- */
+function holOrnament(kind){
+  const S=(vb,body)=>'<svg viewBox="'+vb+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+body+'</svg>';
+  switch(kind){
+    case 'santa': return S('0 0 120 100','<defs><linearGradient id="hsR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3b36"/><stop offset="1" stop-color="#a3121b"/></linearGradient></defs>'+
+      '<path d="M12 78 C16 44 40 14 74 10 C96 8 110 20 114 40 L104 44 C100 32 92 27 84 29 C72 33 90 58 98 78 Z" fill="url(#hsR)"/>'+
+      '<path d="M40 30 C52 20 66 16 78 17" stroke="#ff7b72" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>'+
+      '<rect x="4" y="70" width="104" height="24" rx="12" fill="#f7f4ef"/><rect x="4" y="82" width="104" height="12" rx="6" fill="#dcd6cc"/>'+
+      '<circle cx="108" cy="46" r="12" fill="#f7f4ef"/><circle cx="111" cy="49" r="6" fill="#dcd6cc" opacity=".7"/>');
+    case 'party': return S('0 0 100 110','<defs><linearGradient id="hpG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#ff8f00"/></linearGradient><clipPath id="hpC"><path d="M50 10 L88 96 L12 96 Z"/></clipPath></defs>'+
+      '<path d="M50 10 L88 96 L12 96 Z" fill="url(#hpG)"/><g clip-path="url(#hpC)" stroke="#7b1fa2" stroke-width="7">'+[0,1,2,3,4].map(i=>'<line x1="0" y1="'+(30+i*18)+'" x2="100" y2="'+(10+i*18)+'"/>').join('')+'</g>'+
+      '<rect x="8" y="92" width="84" height="12" rx="6" fill="#7b1fa2"/>'+[0,1,2,3,4,5,6].map(i=>'<path d="M50 10 l'+(Math.cos(i*0.9)*12).toFixed(1)+' '+(-Math.abs(Math.sin(i*0.9))*12-2).toFixed(1)+'" stroke="'+['#ffd54f','#e1bee7','#fff'][i%3]+'" stroke-width="4" stroke-linecap="round"/>').join('')+'<circle cx="50" cy="9" r="6" fill="#fff"/>');
+    case 'hardhat': return S('0 0 120 80','<path d="M18 60 C18 26 40 8 60 8 C80 8 102 26 102 60 Z" fill="#fdd835"/><path d="M52 10 h16 v46 h-16 z" fill="#f9a825"/><path d="M30 30 C36 20 44 15 52 13" stroke="#fff59d" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="4" y="56" width="112" height="14" rx="7" fill="#f9a825"/>');
+    case 'flowers': { const fl=(x,y,r,c)=>'<g transform="translate('+x+' '+y+')">'+[0,72,144,216,288].map(a=>'<ellipse rx="'+(r*0.55)+'" ry="'+r+'" fill="'+c+'" transform="rotate('+a+') translate(0 '+(-r*0.8)+')"/>').join('')+'<circle r="'+(r*0.5)+'" fill="#fff59d"/></g>';
+      return S('0 0 160 70','<path d="M8 58 C40 20 120 20 152 58" stroke="#66bb6a" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+        [[20,50,8],[34,36,6,'leaf'],[48,30,12],[80,22,14],[112,30,12],[126,36,6,'leaf'],[140,50,8]].map(([x,y,r,l],i)=> l? '<ellipse cx="'+x+'" cy="'+y+'" rx="9" ry="4.5" fill="#43a047" transform="rotate('+(x<80?-35:35)+' '+x+' '+y+')"/>' : fl(x,y,r,['#f8bbd0','#ce93d8','#fff176','#ce93d8','#f8bbd0'][i%5])).join('')); }
+    case 'crescent': return S('0 0 100 100','<defs><mask id="hcM"><rect width="100" height="100" fill="#fff"/><circle cx="62" cy="40" r="32" fill="#000"/></mask><radialGradient id="hcG"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e0a800"/></radialGradient></defs>'+
+      '<circle cx="46" cy="52" r="38" fill="url(#hcG)" mask="url(#hcM)"/><path d="M78 56 l4.5 9.5 10.5 1.2 -7.8 7 2.2 10.3 -9.4 -5.4 -9.4 5.4 2.2 -10.3 -7.8 -7 10.5 -1.2z" fill="#ffe082"/>');
+    case 'lantern': return S('0 0 70 120','<line x1="35" y1="0" x2="35" y2="18" stroke="#d4a017" stroke-width="3"/><circle cx="35" cy="20" r="5" fill="none" stroke="#d4a017" stroke-width="3"/>'+
+      '<path d="M20 30 h30 l-5 -6 h-20 z" fill="#d4a017"/><path d="M16 32 h38 l-4 56 h-30 z" fill="#1b5e20" stroke="#d4a017" stroke-width="3"/>'+
+      '<path d="M24 40 h22 l-3 40 h-16 z" fill="#ffca28" opacity=".95"/><path d="M35 40 v40 M24 60 h22" stroke="#d4a017" stroke-width="2"/>'+
+      '<path d="M18 88 h34 l-6 8 h-22 z" fill="#d4a017"/><line x1="35" y1="96" x2="35" y2="110" stroke="#d4a017" stroke-width="3"/><circle cx="35" cy="113" r="4" fill="#d4a017"/>');
+    case 'rosette': return S('0 0 100 120','<path d="M34 60 L20 112 L36 102 L44 118 L52 66 Z" fill="#008751"/><path d="M66 60 L80 112 L64 102 L56 118 L48 66 Z" fill="#008751"/>'+
+      '<circle cx="50" cy="48" r="40" fill="#008751"/>'+[...Array(16)].map((_,i)=>'<circle cx="'+(50+Math.cos(i/16*6.283)*38).toFixed(1)+'" cy="'+(48+Math.sin(i/16*6.283)*38).toFixed(1)+'" r="6" fill="#008751"/>').join('')+
+      '<circle cx="50" cy="48" r="28" fill="#fff"/><rect x="31" y="30" width="12.6" height="36" fill="#008751"/><rect x="56.4" y="30" width="12.6" height="36" fill="#008751"/><rect x="31" y="30" width="38" height="36" fill="none" stroke="#e0e0e0" stroke-width="1.5"/>');
+    case 'balloons': { const b=(x,y,c,rot)=>'<path d="M'+x+' '+(y+26)+' C '+(x-6)+' '+(y+50)+' 60 70 58 110" stroke="#cfd8dc" stroke-width="1.6" fill="none"/><g transform="rotate('+rot+' '+x+' '+y+')"><ellipse cx="'+x+'" cy="'+y+'" rx="17" ry="21" fill="'+c+'"/><ellipse cx="'+(x-6)+'" cy="'+(y-8)+'" rx="4" ry="7" fill="#fff" opacity=".45"/><path d="M'+(x-4)+' '+(y+21)+' h8 l-4 5 z" fill="'+c+'"/></g>';
+      return S('0 0 120 120',b(30,34,'#ef5350',-14)+b(88,30,'#42a5f5',14)+b(60,22,'#ffca28',0)); }
+  }
+  return '';
+}
+/* where each ornament sits on the round logo (percent of the logo's size) */
+const ORN_POS={santa:'left:-10%;top:-19%;width:70%;transform:rotate(-16deg)', party:'left:-4%;top:-34%;width:46%;transform:rotate(-22deg)', hardhat:'left:14%;top:-22%;width:72%',
+  flowers:'left:4%;top:-12%;width:92%', crescent:'right:-10%;top:-10%;width:40%', lantern:'right:-4%;top:-22%;width:24%', rosette:'right:-12%;top:-14%;width:40%', balloons:'right:-26%;top:-34%;width:56%'};
+function holLogo(imgHtml,size){
+  if(!HOL) return imgHtml;
+  return '<span class="hol-logo" style="'+(size? 'width:'+size+';height:'+size+';' : '')+'">'+imgHtml+'<span class="hol-orn" style="'+ORN_POS[HOL.orn]+'">'+holOrnament(HOL.orn)+'</span></span>';
+}
+
+/* ---- the garland: one tile, repeated along the tab bar (and the top of the opening screen) ---- */
+function holStrip(kind,cols){
+  let w=72, h=22, b='';
+  const C=cols||['#e53935','#43a047','#ffca28','#1e88e5'];
+  if(kind==='lights'){ b='<path d="M0 3 Q18 12 36 3 T72 3" stroke="#2e7d32" stroke-width="1.6" fill="none"/>'+[[9,7],[27,7],[45,7],[63,7]].map(([x,y],i)=>'<rect x="'+(x-1.6)+'" y="'+(y-1)+'" width="3.2" height="3" fill="#555"/><ellipse cx="'+x+'" cy="'+(y+6)+'" rx="3.4" ry="5" fill="'+C[i%C.length]+'"/><ellipse cx="'+(x-1)+'" cy="'+(y+4.5)+'" rx="1" ry="1.8" fill="#fff" opacity=".6"/>').join(''); }
+  else if(kind==='bunting'){ b='<path d="M0 2 Q36 7 72 2" stroke="#bdbdbd" stroke-width="1" fill="none"/>'+[0,1,2,3].map(i=>{ const x=i*18; return '<path d="M'+(x+2)+' '+(2.6+Math.sin((x+9)/72*3.14)*3)+' L'+(x+16)+' '+(2.6+Math.sin((x+9)/72*3.14)*3)+' L'+(x+9)+' 19 Z" fill="'+C[i%C.length]+'"/>'; }).join(''); }
+  else if(kind==='vine'){ b='<path d="M0 6 Q18 14 36 6 T72 6" stroke="#66bb6a" stroke-width="2" fill="none"/>'+[[10,'#f8bbd0'],[30,'#ce93d8'],[50,'#fff176'],[66,'#b3e5fc']].map(([x,c])=>'<g transform="translate('+x+' '+(x%36<18? 10:7)+')">'+[0,72,144,216,288].map(a=>'<ellipse rx="2" ry="3.6" fill="'+c+'" transform="rotate('+a+') translate(0 -3)"/>').join('')+'<circle r="1.6" fill="#fff59d"/></g>').join('')+'<ellipse cx="20" cy="9" rx="3.5" ry="1.6" fill="#43a047" transform="rotate(30 20 9)"/><ellipse cx="58" cy="8" rx="3.5" ry="1.6" fill="#43a047" transform="rotate(-30 58 8)"/>'; }
+  else if(kind==='lanterns'){ w=96; b='<path d="M0 1.5 H96" stroke="#d4a017" stroke-width="1"/>'+[[14,8],[48,13],[82,8]].map(([x,l])=>'<line x1="'+x+'" y1="1.5" x2="'+x+'" y2="'+(l-3)+'" stroke="#d4a017" stroke-width=".9"/><path d="M'+(x-3)+' '+(l-3)+' h6 l1 1.4 h-8z" fill="#d4a017"/><rect x="'+(x-3.6)+'" y="'+(l-1.6)+'" width="7.2" height="8" rx="1.5" fill="#ffca28" stroke="#d4a017" stroke-width=".9"/><path d="M'+(x-2.5)+' '+(l+6.4)+' h5 l-1 1.6 h-3z" fill="#d4a017"/>').join('')+
+      '<path d="M31 6 l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3z" fill="#ffe082"/><path d="M65 12 l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3z" fill="#ffe082"/>'; }
+  return 'url("data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+b+'</svg>')+'")';
+}
+
+/* ---- falling snow / confetti / petals, twinkling stars, rising balloons: one light canvas, paused when not shown ---- */
+const holFx={cv:null,ctx:null,parts:[],run:false,last:0,until:0};
+function holFxStart(){
+  if(!HOL || holFx.cv) return;
+  try{ if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  const cv=document.createElement('canvas'); cv.id='holFx'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
+  holFx.cv=cv; holFx.ctx=cv.getContext('2d'); holFx.until=Date.now()+16000;
+  const size=()=>{ const r=Math.min(2,window.devicePixelRatio||1); cv.width=innerWidth*r; cv.height=innerHeight*r; holFx.ctx.setTransform(r,0,0,r,0,0); };
+  size(); addEventListener('resize',size);
+  const n=Math.round(Math.min(46,Math.max(22,innerWidth*innerHeight/22000))*(HOL.fx==='balloons'? 0.45 : 1));
+  for(let i=0;i<n;i++) holFx.parts.push(holPart(true));
+  setInterval(holFxCheck,700); holFxCheck();
+}
+function holPart(first){
+  const W=innerWidth, H=innerHeight, f=HOL.fx, cols=HOL.cols||['#ffd54f','#ef5350','#66bb6a','#42a5f5','#ab47bc'];
+  const p={x:Math.random()*W, y:first? Math.random()*H : -20, r:0, vx:0, vy:0, a:Math.random()*6.28, va:(Math.random()-.5)*0.06, c:'#fff', k:f, ph:Math.random()*6.28};
+  if(f==='snow'){ p.r=1.4+Math.random()*2.8; p.vy=0.35+p.r*0.16; p.vx=(Math.random()-.5)*0.3; p.o=0.45+Math.random()*0.45; }
+  else if(f==='confetti'||f==='flag'){ p.r=3+Math.random()*3; p.vy=0.7+Math.random()*0.9; p.vx=(Math.random()-.5)*0.6; p.c= f==='flag'? (Math.random()<.5? '#00a86b':'#ffffff') : cols[(Math.random()*cols.length)|0]; p.o=0.85; }
+  else if(f==='petals'){ p.r=3.5+Math.random()*3; p.vy=0.45+Math.random()*0.5; p.vx=0.25+Math.random()*0.4; p.c=['#f8bbd0','#e1bee7','#fff9c4','#c5e1a5'][(Math.random()*4)|0]; p.o=0.8; }
+  else if(f==='stars'){ p.r=1+Math.random()*2.2; p.y=Math.random()*H*(first?1:0.7); p.vy=0.05+Math.random()*0.08; p.o=0.3+Math.random()*0.6; p.c=Math.random()<.3? '#ffe082':'#ffffff'; }
+  else if(f==='balloons'){ p.r=9+Math.random()*7; p.y=first? Math.random()*H : H+30; p.vy=-(0.4+Math.random()*0.5); p.vx=(Math.random()-.5)*0.25; p.c=cols[(Math.random()*cols.length)|0]; p.o=0.55; }
+  return p;
+}
+function holFxWanted(){
+  if(document.hidden) return false;
+  if(document.getElementById('splash')) return true;
+  const np=document.getElementById('npOverlay'); if(np && !np.hidden) return true;
+  return Date.now()<holFx.until;   // the first moments after the app opens
+}
+function holFxCheck(){ const w=holFxWanted(); holFx.cv.classList.toggle('on',w); if(w && !holFx.run){ holFx.run=true; holFx.last=0; requestAnimationFrame(holFxFrame); } }
+function holFxFrame(ts){
+  if(!holFxWanted()){ holFx.run=false; holFx.ctx.clearRect(0,0,innerWidth,innerHeight); return; }
+  const dt=holFx.last? Math.min(3,(ts-holFx.last)/16.7) : 1; holFx.last=ts;
+  const c=holFx.ctx, W=innerWidth, H=innerHeight; c.clearRect(0,0,W,H);
+  holFx.parts.forEach((p,i)=>{
+    p.ph+=0.02*dt; p.a+=p.va*dt;
+    if(p.k!=='stars'){ p.x+=(p.vx+Math.sin(p.ph)*0.3)*dt; p.y+=p.vy*dt; }
+    else { p.y+=p.vy*dt; }
+    if(p.y>H+24 || p.y<-40 || p.x<-30 || p.x>W+30){ holFx.parts[i]=holPart(false); return; }
+    c.globalAlpha= p.k==='stars'? p.o*(0.55+0.45*Math.sin(p.ph*3)) : p.o;
+    c.fillStyle=p.c;
+    if(p.k==='snow'||p.k==='stars'){ c.beginPath(); c.arc(p.x,p.y,p.r,0,6.283); c.fill(); }
+    else if(p.k==='petals'){ c.save(); c.translate(p.x,p.y); c.rotate(p.a); c.beginPath(); c.ellipse(0,0,p.r,p.r*0.55,0,0,6.283); c.fill(); c.restore(); }
+    else if(p.k==='balloons'){ c.beginPath(); c.ellipse(p.x,p.y,p.r*0.82,p.r,0,0,6.283); c.fill(); c.globalAlpha=p.o*0.6; c.strokeStyle='#cfd8dc'; c.lineWidth=1; c.beginPath(); c.moveTo(p.x,p.y+p.r); c.quadraticCurveTo(p.x+Math.sin(p.ph)*5,p.y+p.r+14,p.x,p.y+p.r+28); c.stroke(); }
+    else { c.save(); c.translate(p.x,p.y); c.rotate(p.a); c.fillRect(-p.r/2,-p.r*0.3,p.r,p.r*0.6); c.restore(); }
+  });
+  c.globalAlpha=1;
+  requestAnimationFrame(holFxFrame);
+}
+
+/* ---- switching it on: colours, garland, the class the CSS uses ---- */
+function holApply(){
+  if(!HOL) return;
+  document.body.classList.add('holiday','hol-'+HOL.id);
+  const st=document.documentElement.style;
+  st.setProperty('--hol-strip',holStrip(HOL.strip,HOL.cols)); st.setProperty('--hol-tint',HOL.tint); st.setProperty('--hol-accent',HOL.accent);
+  holFxStart();
+}
+
 function showSplash(){
   try{ if(sessionStorage.getItem('dm-splash')) return; sessionStorage.setItem('dm-splash','1'); }catch(e){}
   try{ if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
   const land=window.innerWidth>window.innerHeight;
   const sp=document.createElement('div'); sp.id='splash'; sp.setAttribute('aria-hidden','true');
+  if(HOL){   // 1.24.1: the festive opening screen (always the round logo, so the ornament sits on it)
+    sp.classList.add('hol');
+    sp.innerHTML='<div class="sp-strip"></div>'+holLogo('<img class="round" alt="" src="'+APP_ICON.icon512+'">')+'<div class="sp-name">D’Orchestra</div><div class="sp-greet">'+escapeHtml(HOL.greet)+'</div>'+(HOL.sub? '<div class="sp-sub">'+escapeHtml(HOL.sub)+'</div>' : '');
+    document.body.appendChild(sp); holFxCheck && holFx.cv && holFxCheck();
+    setTimeout(()=>sp.classList.add('out'),2300); setTimeout(()=>sp.remove(),2900); return;
+  }
   sp.innerHTML= land? '<img class="wide" alt="" src="'+APP_ICON.splash+'">' : '<img class="round" alt="" src="'+APP_ICON.icon512+'"><div class="sp-name">D’Orchestra</div>';
   document.body.appendChild(sp);
   setTimeout(()=>sp.classList.add('out'),1200); setTimeout(()=>sp.remove(),1800);
@@ -7487,7 +7693,7 @@ function setAccentColor(hex){
   document.documentElement.style.setProperty('--accent-ink', (0.299*r+0.587*g+0.114*b)>140? '#101010':'#ffffff');
 }
 function applyArtAccent(t){
-  if(!state.settings.accentFromArt || !t || !t.picUrl){ applyAccent(); return; }
+  if(HOL || !state.settings.accentFromArt || !t || !t.picUrl){ applyAccent(); return; }
   if(t._accent){ setAccentColor(t._accent); return; }
   if(t._accentLoading) return;
   t._accentLoading=true;
@@ -9502,7 +9708,7 @@ function renderBackupPage(c){
 
 
 /* ===================== 1.24: About and updates, feedback, phone ↔ PC sync ===================== */
-const APP_VER='1.24.0';   // the one place the version is written (the lyrics finder's name uses it too)
+const APP_VER='1.24.1';   // the one place the version is written (the lyrics finder's name uses it too)
 const SITE_URL='https://dashking2000.github.io/dorchestra';
 const updBase=()=>window.__dmUpdBase||(SITE_URL+'/download/');
 function verNewer(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; }
@@ -10307,7 +10513,7 @@ function inkFor(hex){
   return (0.2126*r+0.7152*g+0.0722*b)/255 > 0.62? '#000' : '#fff';
 }
 function applyAccent(){
-  const a=state.settings.accent||'#6200ee', st=document.documentElement.style, light=isLightTheme(document.documentElement.getAttribute('data-theme'));
+  const a=(HOL? HOL.accent : state.settings.accent)||'#6200ee', st=document.documentElement.style, light=isLightTheme(document.documentElement.getAttribute('data-theme'));
   st.setProperty('--accent',a); st.setProperty('--accent-2', light? a : lightenHex(a,0.42)); st.setProperty('--accent-ink',inkFor(a));
 }
 function applyAlbumCols(){ document.documentElement.style.setProperty('--acols',String(state.settings.albumCols||3)); document.body.classList.toggle('win-pc',WIN_PC); }
@@ -10323,7 +10529,7 @@ function settingsSubBack(){ state.settingsSub=null; renderView(); }
 function openAccentDialog(){
   const cur=(state.settings.accent||'').toLowerCase();
   openModal('<div class="dlg-sub acc-t">Accent color</div><div class="acc-grid">'+ACCENTS.map(c=>'<button class="acc-sw" data-c="'+c+'" style="background:'+c+';color:'+inkFor(c)+'" aria-label="Accent '+c+'">'+(c.toLowerCase()===cur? mi('check',26) : '')+'</button>').join('')+'</div>');
-  $all('#modal .acc-sw').forEach(b=>b.addEventListener('click',()=>{ state.settings.accent=b.getAttribute('data-c'); persistSettings(); applyAccent(); closeModal(); renderView(); }));
+  $all('#modal .acc-sw').forEach(b=>b.addEventListener('click',()=>{ state.settings.accent=b.getAttribute('data-c'); persistSettings(); applyAccent(); if(HOL) toast('Saved. Your colour comes back after the '+(HOL.id==='newyear'? 'New Year' : 'holiday')+'.'); closeModal(); renderView(); }));
 }
 function renderThemePage(c){
   c.classList.add('fullp');
@@ -11740,7 +11946,7 @@ function obGo(i){
   try{ $('#obNext').focus({preventScroll:true}); }catch(e){}
 }
 function obSlideHtml(s){
-  const art= s.img? '<img class="ob-logo" src="'+APP_ICON.icon512+'" alt="">' : '<span class="ob-badge" style="--c1:'+s.c1+';--c2:'+s.c2+'">'+mi(s.icon,60)+'</span>';
+  const art= s.img? holLogo('<img class="ob-logo" src="'+APP_ICON.icon512+'" alt="">') : '<span class="ob-badge" style="--c1:'+s.c1+';--c2:'+s.c2+'">'+mi(s.icon,60)+'</span>';
   return '<div class="ob-slide"><div class="ob-art">'+art+'</div><h1>'+escapeHtml(s.title)+'</h1><p class="ob-text">'+escapeHtml(s.text)+'</p>'+
     '<ul class="ob-list">'+s.list.map(x=>'<li>'+mi(MI[x[0]]? x[0] : 'check',22)+'<span>'+escapeHtml(x[1])+'</span></li>').join('')+'</ul></div>';
 }
@@ -13520,7 +13726,7 @@ window.__dm117={openSpeedPanel,closeSpeedPop,openPcFiles,openDefaultAppHelp,open
 
 /* ---------------- init ---------------- */
 function init(){
-  applyTheme(); applyAccent(); applyTabBarPosition(); applyAlbumCols();
+  applyTheme(); applyAccent(); holApply(); applyTabBarPosition(); applyAlbumCols();
   $('#npEq').innerHTML=mi('equalizer',22); $('#npVolBtn').innerHTML=mi('volume_down',22);
   $('#npPrev').innerHTML=mi('skip_previous',42); $('#npNext').innerHTML=mi('skip_next',42);
   $('#btnNext').innerHTML=mi('skip_next',26);

@@ -7,7 +7,7 @@ ipcRenderer.on('dm:minimized', () => minCbs.forEach(f => { try { f(); } catch (x
 ipcRenderer.on('dm:openFiles', (e, json) => { if (openCbs.length) openCbs.forEach(f => { try { f(json); } catch (x) {} }); else pendingOpen.push(json); });
 contextBridge.exposeInMainWorld('dmDesk', {
   isDesktop: true,
-  version: '1.24.0',
+  version: '1.24.1',
   getFolders: () => ipcRenderer.sendSync('dm:getFolders'),
   pickFolder: () => ipcRenderer.invoke('dm:pickFolder'),
   removeFolder: id => ipcRenderer.send('dm:removeFolder', String(id)),
